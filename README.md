@@ -4,9 +4,9 @@ Project repository for stock index valuation.
 
 ## Status
 
-The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）and 中证白酒（PB）. No scheduled tasks have been created; updates are manual.
+The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）、中证白酒（PB）and 红利低波（DY）. No scheduled tasks have been created; updates are manual.
 
-Full available history is complete for all four indices. 中证白酒（399997.SZ）uses PB and has 2,882 valid observations from 2015-01-21 through 2026-12-01; its index base date is 2008-12-31, but earlier blank PB cells are excluded rather than treated as zero or estimated. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
+Full available history is complete for all five indices. 中证白酒 has 2,882 valid PB observations from 2015-01-21 through 2026-12-01. 红利低波（H30269.CSI）has 3,148 valid DY observations from 2013-12-19 through 2026-12-01 and passes the >7-year gate. DY uses inverse valuation semantics: 20% is 危险值 and 80% is 机会值. Visual semantics remain uniform: 高估值区间 is always at the top and 低估值区间 at the bottom. For DY, only the metric-to-y-axis mapping is inverted, so low yield appears above and high yield below; zone labels and colors are not reversed. Values carry a `%` suffix. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
 
 The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
 

@@ -86,7 +86,16 @@ def load_history(index_id: str) -> pd.DataFrame:
     return history.reset_index(drop=True)
 
 
-def calculate_statistics(history: pd.DataFrame):
+def metric_quantiles(values: np.ndarray, metric: str):
+    q20 = float(np.quantile(values, OPPORTUNITY_QUANTILE))
+    q50 = float(np.quantile(values, 0.50))
+    q80 = float(np.quantile(values, DANGER_QUANTILE))
+    if metric == "DY":
+        return {"median": q50, "danger": q20, "opportunity": q80}
+    return {"median": q50, "danger": q80, "opportunity": q20}
+
+
+def calculate_statistics(history: pd.DataFrame, metric: str = "PE"):
     if history.empty:
         return None, None, None
     latest = history.iloc[-1]
@@ -99,9 +108,7 @@ def calculate_statistics(history: pd.DataFrame):
     mean = float(np.mean(values))
     std = float(np.std(values, ddof=0))
     stats = {
-        "median": float(np.median(values)),
-        "danger": float(np.quantile(values, DANGER_QUANTILE)),
-        "opportunity": float(np.quantile(values, OPPORTUNITY_QUANTILE)),
+        **metric_quantiles(values, metric),
         "mean": mean,
         "std": std,
         "plus1Std": mean + std,
@@ -112,15 +119,10 @@ def calculate_statistics(history: pd.DataFrame):
     return latest, window, {"stats": stats, "percentile": percentile}
 
 
-def calculate_chart_statistics(history: pd.DataFrame):
+def calculate_chart_statistics(history: pd.DataFrame, metric: str = "PE"):
     if history.empty:
         return dict(NULL_CHART_STATS)
-    values = history["value"].to_numpy(dtype=float)
-    return {
-        "median": float(np.quantile(values, 0.50)),
-        "danger": float(np.quantile(values, DANGER_QUANTILE)),
-        "opportunity": float(np.quantile(values, OPPORTUNITY_QUANTILE)),
-    }
+    return metric_quantiles(history["value"].to_numpy(dtype=float), metric)
 
 
 def new_item(index_id: str, config):
@@ -164,8 +166,8 @@ def main():
         item.pop("pe", None)
         fallback = calibration.get(index_id, {"asOf": None, "value": None, "percentile10y": None})
         history = load_history(index_id)
-        latest, _, calculated = calculate_statistics(history)
-        item["chartStats"] = calculate_chart_statistics(history)
+        latest, _, calculated = calculate_statistics(history, config["metric"])
+        item["chartStats"] = calculate_chart_statistics(history, config["metric"])
         actual_is_current = latest is not None
         if actual_is_current:
             item["asOf"] = latest["date"].strftime("%Y-%m-%d")

@@ -26,6 +26,7 @@ INDICES = {
     "sp500": {"code": "SPX.GI", "name": "标普500", "start": "1996-06-20", "metric": "PE", "market": "US"},
     "ndx100": {"code": "NDX.GI", "name": "纳斯达克100", "start": "2011-04-01", "metric": "PE", "market": "US"},
     "baijiu": {"code": "399997.SZ", "name": "中证白酒", "start": "2015-01-21", "metric": "PB", "market": "CN"},
+    "divlow": {"code": "H30269.CSI", "name": "红利低波", "start": "2013-12-19", "metric": "DY", "market": "CN"},
 }
 
 
@@ -114,8 +115,9 @@ def existing_coverage(index_id: str):
 
 def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path):
     output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
+    metric_question = "PE(TTM)" if config["metric"] == "PE" else "股息率" if config["metric"] == "DY" else config["metric"]
     question = (
-        f"{config['code']} {config['name']} {start}至{end}每个交易日的{config['metric'] if config['metric'] != 'PE' else 'PE(TTM)'}和指数收盘点位，"
+        f"{config['code']} {config['name']} {start}至{end}每个交易日的{metric_question}和指数收盘点位，"
         "按日期升序返回"
     )
     params = {"question": question, "file_path": str(output)}
