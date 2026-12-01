@@ -1,0 +1,19 @@
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Common generated artifacts
+node_modules/
+dist/
+build/
+coverage/
+__pycache__/
+.venv/
+venv/
+*.py[cod]
