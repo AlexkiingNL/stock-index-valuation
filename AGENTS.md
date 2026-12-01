@@ -8,6 +8,10 @@
 - Keep implementation and operating instructions in `README.md` current.
 - Before adding a runtime or framework, document its setup and verification commands in `README.md`.
 
+## Data source attribution
+- Never write data source names or attributions anywhere in repository content: no vendor names (e.g. Wind, 万得) in README, AGENTS.md, scripts, comments, docstrings, help text, error messages, CSV headers, snapshot fields, or Widget copy. The sole exception is functional strings required for fetching to work (local plugin paths, `--data-source` and `--api-name` argument values).
+- Before every commit, scan staged files for source names and remove them; treat this as a standing pre-push check because the repository is public.
+
 ## Manual dashboard updates
 - When the user says **“更新看板”** or **“更新数据”**, run `python3 scripts/manual_update.py` and refresh the existing Widget. Do not restart the full-history bootstrap.
 - Fetch incrementally from the saved breakpoint through the update date: if the last session is October 1, fetch only October 2 on that day, or October 2–30 when updating on October 30. Do not routinely refetch a fixed 7-day window. Refetch a saved session only when its file was written before that session's finalized close, so provisional values can be replaced. Apply each index's metric and completed-market-session cutoff consistently to cards, charts, percentiles, and statistics.
