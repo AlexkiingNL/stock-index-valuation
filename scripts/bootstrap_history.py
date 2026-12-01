@@ -166,6 +166,12 @@ def main():
                 recent_start = end_date.replace(year=end_date.year - args.recent_years, month=2, day=28)
             start_date = max(start_date, recent_start)
         coverage = existing_coverage(index_id)
+        refresh_start = end_date - dt.timedelta(days=7)
+        coverage = [
+            (start, min(end, refresh_start))
+            for start, end in coverage
+            if start <= refresh_start and start <= min(end, refresh_start)
+        ]
         windows = list(quarter_windows(start_date, end_date))
         if args.reverse:
             windows.reverse()

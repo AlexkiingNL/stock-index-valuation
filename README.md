@@ -18,7 +18,7 @@ Run from the repository root:
 python3 scripts/manual_update.py
 ```
 
-This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. To rebuild from existing CSV files without any network request:
+This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. The latest seven calendar days are always requested again so provisional or intraday values can be replaced by later finalized records. To rebuild from existing CSV files without any network request:
 
 ```bash
 python3 scripts/build_dashboard.py
@@ -31,6 +31,8 @@ python3 scripts/bootstrap_full_history.py
 ```
 
 For a single unbounded resumable bootstrap, use `python3 scripts/bootstrap_history.py --end-date 2026-12-01`.
+
+Only completed market sessions appear in the dashboard. 沪深300 admits the current date after 15:47 Asia/Shanghai. 标普500 and 纳斯达克100 admit a session after 17:00 America/New_York; otherwise the latest prior completed session is used. The same cutoff applies to summary values, chart series, percentiles, and statistics.
 
 The visible chart uses all downloaded history and expands automatically as new dates arrive. Its 20th/50th/80th percentile reference lines are recalculated from all visible PE observations after every build. Missing intervals longer than 14 days remain visual gaps rather than interpolated lines. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th PE percentiles; standard deviation is population standard deviation.
 

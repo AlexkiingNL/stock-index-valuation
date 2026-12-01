@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DANGER_QUANTILE = 0.80
 OPPORTUNITY_QUANTILE = 0.20
 MIN_TENYEAR_ROWS = 1000
+MARKET_CLOSE = {
+    "csi300": ("Asia/Shanghai", 15, 47),
+    "sp500": ("America/New_York", 17, 0),
+    "ndx100": ("America/New_York", 17, 0),
+}
 NULL_STATS = {
     "median": None,
     "danger": None,
@@ -26,6 +32,19 @@ NULL_STATS = {
     "minus1Std": None,
     "zScore": None,
 }
+
+
+def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.date:
+    timezone, hour, minute = MARKET_CLOSE[index_id]
+    if now is None:
+        now = dt.datetime.now(ZoneInfo(timezone))
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=dt.timezone.utc)
+    local_now = now.astimezone(ZoneInfo(timezone))
+    eligible = local_now.date()
+    if local_now.time() < dt.time(hour, minute):
+        eligible -= dt.timedelta(days=1)
+    return eligible
 
 
 def load_history(index_id: str) -> pd.DataFrame:
@@ -46,6 +65,7 @@ def load_history(index_id: str) -> pd.DataFrame:
     history["close"] = pd.to_numeric(history["close"], errors="coerce")
     history = history.dropna().drop_duplicates(subset=["date"], keep="last").sort_values("date")
     history = history[(history["pe"] > 0) & (history["close"] > 0)]
+    history = history[history["date"].dt.date <= latest_eligible_date(index_id)]
     output = ROOT / "data" / "history" / f"{index_id}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     history.assign(date=history["date"].dt.strftime("%Y-%m-%d")).to_csv(output, index=False)
@@ -104,9 +124,7 @@ def main():
         history = load_history(item["id"])
         latest, _, calculated = calculate_statistics(history)
         item["chartStats"] = calculate_chart_statistics(history)
-        actual_is_current = latest is not None and (
-            fallback["asOf"] is None or latest["date"] >= pd.Timestamp(fallback["asOf"])
-        )
+        actual_is_current = latest is not None
         if actual_is_current:
             item["asOf"] = latest["date"].strftime("%Y-%m-%d")
             item["pe"] = round(float(latest["pe"]), 4)
