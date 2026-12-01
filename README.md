@@ -16,13 +16,15 @@ Only indices with **more than 7 years of valid observations for the selected met
 
 ## Manual update
 
+Say **“更新看板”** or **“更新数据”** to trigger the same manual workflow; there is no scheduled task.
+
 Run from the repository root:
 
 ```bash
 python3 scripts/manual_update.py
 ```
 
-This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. The latest seven calendar days are always requested again so provisional or intraday values can be replaced by later finalized records. To rebuild from existing CSV files without any network request:
+This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. It starts immediately after the saved breakpoint rather than routinely refetching a fixed 7-day window: October 2 is fetched alone when the previous session was October 1, while October 2–30 is fetched when updating on October 30. A saved session is requested again only if its file was written before that session's finalized close, allowing provisional values to be replaced. To rebuild from existing CSV files without any network request:
 
 ```bash
 python3 scripts/build_dashboard.py
@@ -36,7 +38,7 @@ python3 scripts/bootstrap_full_history.py
 
 For a single unbounded resumable bootstrap, use `python3 scripts/bootstrap_history.py --end-date 2026-12-01`.
 
-Only completed market sessions appear in the dashboard. A-share indices, including 沪深300 and 中证白酒, admit the current date after 15:47 Asia/Shanghai. US indices admit a session after 17:00 America/New_York; otherwise the latest prior completed session is used. The same cutoff applies to summary values, chart series, percentiles, and statistics.
+Only completed market sessions appear in the dashboard. Reference update times are **15:47 Asia/Shanghai for A-share indices** and **06:47 Asia/Shanghai for US indices**. A-share indices admit the current date after 15:47. US indices use the latest completed session after 17:00 America/New_York; the 06:47 Shanghai run therefore normally uses the prior US trading day's close. On weekends and holidays, all indices retain the latest actual completed session: Saturday 06:47 uses Friday's close when Friday was a trading day, while Sunday and Monday continue to show that same session rather than a weekend date. The same cutoff applies to summary values, chart series, percentiles, and statistics.
 
 The visible chart uses all downloaded history and expands automatically as new dates arrive. Its 20th/50th/80th percentile reference lines are recalculated from all visible observations of the selected metric after every build. Missing intervals longer than 14 days remain visual gaps rather than interpolated lines. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th metric percentiles; standard deviation is population standard deviation.
 

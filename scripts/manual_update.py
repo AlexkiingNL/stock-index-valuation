@@ -60,8 +60,6 @@ def main():
             "--recent-years",
             "5",
             "--reverse",
-            "--refresh-days",
-            "7",
         ],
         cwd=ROOT,
     )

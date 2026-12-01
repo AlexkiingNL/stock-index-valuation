@@ -8,6 +8,12 @@
 - Keep implementation and operating instructions in `README.md` current.
 - Before adding a runtime or framework, document its setup and verification commands in `README.md`.
 
+## Manual dashboard updates
+- When the user says **“更新看板”** or **“更新数据”**, run `python3 scripts/manual_update.py` and refresh the existing Widget. Do not restart the full-history bootstrap.
+- Fetch incrementally from the saved breakpoint through the update date: if the last session is October 1, fetch only October 2 on that day, or October 2–30 when updating on October 30. Do not routinely refetch a fixed 7-day window. Refetch a saved session only when its file was written before that session's finalized close, so provisional values can be replaced. Apply each index's metric and completed-market-session cutoff consistently to cards, charts, percentiles, and statistics.
+- Reference update times are **15:47 Asia/Shanghai for A-share indices** and **06:47 Asia/Shanghai for US indices**. The US run uses the latest completed US trading session, normally the prior US trading day's close. On weekends and holidays, keep the latest actual completed session: Saturday 06:47 uses Friday's close when Friday was a trading day; Sunday and Monday retain that same session without inventing a weekend date.
+- On failure, preserve the last successful data and mark it stale; never invent values. Do not create a scheduled task unless the user explicitly requests one.
+
 ## Index configuration and valuation metric routing
 - Keep the canonical index registry and card order in `scripts/bootstrap_history.py` under `INDICES`. Each entry defines `code`, `name`, `start`, `metric`, and `market`; verify the code and available history with the data source before fetching.
 - **History-length gate:** only indices with **more than 7 years of valid observations for the selected metric** may be added directly. At exactly 7 years or less, pause and obtain the user's explicit second confirmation before registry changes or bulk fetching. Determine this from the first non-null metric observation, not merely the index base or publication date.

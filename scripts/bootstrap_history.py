@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -84,6 +85,13 @@ def validate_csv(path: Path):
     return True
 
 
+def session_finalized_at(index_id: str, session_date: dt.date):
+    market = INDICES[index_id]["market"]
+    if market == "CN":
+        return dt.datetime.combine(session_date, dt.time(15, 47), tzinfo=ZoneInfo("Asia/Shanghai"))
+    return dt.datetime.combine(session_date, dt.time(17, 0), tzinfo=ZoneInfo("America/New_York"))
+
+
 def existing_coverage(index_id: str):
     coverage = []
     for path in sorted((ROOT / "data" / "raw" / index_id).glob("*.csv")):
@@ -95,7 +103,12 @@ def existing_coverage(index_id: str):
         except Exception as exc:
             print(f"[ignore] {exc}", flush=True)
             continue
-        coverage.append((day(match.group("start")), day(match.group("end"))))
+        start, end = day(match.group("start")), day(match.group("end"))
+        modified_at = dt.datetime.fromtimestamp(path.stat().st_mtime, dt.timezone.utc)
+        if modified_at < session_finalized_at(index_id, end):
+            end -= dt.timedelta(days=1)
+        if start <= end:
+            coverage.append((start, end))
     return coverage
 
 
