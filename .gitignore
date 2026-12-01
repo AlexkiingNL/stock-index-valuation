@@ -17,3 +17,6 @@ __pycache__/
 .venv/
 venv/
 *.py[cod]
+
+# Runtime logs (local only, not for public repo)
+logs/
