@@ -21,9 +21,10 @@ TOOL = Path(
 )
 FILENAME_RE = re.compile(r"^(?P<id>[a-z0-9]+)_(?P<start>\d{4}-\d{2}-\d{2})_(?P<end>\d{4}-\d{2}-\d{2})\.csv$")
 INDICES = {
-    "csi300": {"code": "000300.SH", "name": "沪深300", "start": "2005-04-08"},
-    "sp500": {"code": "SPX.GI", "name": "标普500", "start": "1996-06-20"},
-    "ndx100": {"code": "NDX.GI", "name": "纳斯达克100", "start": "2011-04-01"},
+    "csi300": {"code": "000300.SH", "name": "沪深300", "start": "2005-04-08", "metric": "PE", "market": "CN"},
+    "sp500": {"code": "SPX.GI", "name": "标普500", "start": "1996-06-20", "metric": "PE", "market": "US"},
+    "ndx100": {"code": "NDX.GI", "name": "纳斯达克100", "start": "2011-04-01", "metric": "PE", "market": "US"},
+    "baijiu": {"code": "399997.SZ", "name": "中证白酒", "start": "2015-01-21", "metric": "PB", "market": "CN"},
 }
 
 
@@ -68,14 +69,15 @@ def subtract_range(start: dt.date, end: dt.date, covered):
 def validate_csv(path: Path):
     df = pd.read_csv(path)
     date_col = next((c for c in df.columns if str(c).strip() == "日期"), None)
-    pe_col = next((c for c in df.columns if "每日" in str(c) and ("PE" in str(c).upper() or "市盈率" in str(c))), None)
+    metric_names = ("PE", "PB", "PS", "DY", "市盈率", "市净率", "市销率", "股息率")
+    metric_col = next((c for c in df.columns if "每日" in str(c) and any(name in str(c).upper() for name in metric_names)), None)
     close_col = next((c for c in df.columns if "每日" in str(c) and "收盘" in str(c)), None)
-    if not date_col or not pe_col or not close_col or df.empty:
-        raise ValueError(f"缺少日期、每日PE、每日收盘列或文件为空: {path}")
+    if not date_col or not metric_col or not close_col or df.empty:
+        raise ValueError(f"缺少日期、每日估值、每日收盘列或文件为空: {path}")
     dates = pd.to_datetime(df[date_col], errors="coerce")
-    pe = pd.to_numeric(df[pe_col], errors="coerce")
+    metric = pd.to_numeric(df[metric_col], errors="coerce")
     close = pd.to_numeric(df[close_col], errors="coerce")
-    if dates.isna().all() or pe.isna().all() or close.isna().all():
+    if dates.isna().all() or metric.isna().all() or close.isna().all():
         raise ValueError(f"关键列无法解析: {path}")
     if len(df) > 100:
         raise ValueError(f"单文件超过接口100行上限: {path}")
@@ -100,7 +102,7 @@ def existing_coverage(index_id: str):
 def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path):
     output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
     question = (
-        f"{config['code']} {config['name']} {start}至{end}每个交易日的PE(TTM)和指数收盘点位，"
+        f"{config['code']} {config['name']} {start}至{end}每个交易日的{config['metric'] if config['metric'] != 'PE' else 'PE(TTM)'}和指数收盘点位，"
         "按日期升序返回"
     )
     params = {"question": question, "file_path": str(output)}
@@ -150,6 +152,7 @@ def main():
     parser.add_argument("--sleep", type=float, default=2.0, help="每次成功调用后的额外间隔秒数")
     parser.add_argument("--recent-years", type=int, default=None, help="仅补齐最近N年，默认不限制")
     parser.add_argument("--reverse", action="store_true", help="按季度从最近向最早执行")
+    parser.add_argument("--refresh-days", type=int, default=0, help="最近N天强制重取以覆盖盘中值，默认0")
     args = parser.parse_args()
     end_date = day(args.end_date)
     log_path = ROOT / "logs" / "bootstrap_calls.jsonl"
@@ -166,12 +169,13 @@ def main():
                 recent_start = end_date.replace(year=end_date.year - args.recent_years, month=2, day=28)
             start_date = max(start_date, recent_start)
         coverage = existing_coverage(index_id)
-        refresh_start = end_date - dt.timedelta(days=7)
-        coverage = [
-            (start, min(end, refresh_start))
-            for start, end in coverage
-            if start <= refresh_start and start <= min(end, refresh_start)
-        ]
+        if args.refresh_days > 0:
+            refresh_start = end_date - dt.timedelta(days=args.refresh_days)
+            coverage = [
+                (start, min(end, refresh_start))
+                for start, end in coverage
+                if start <= refresh_start and start <= min(end, refresh_start)
+            ]
         windows = list(quarter_windows(start_date, end_date))
         if args.reverse:
             windows.reverse()

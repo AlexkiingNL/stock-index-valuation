@@ -4,11 +4,15 @@ Project repository for stock index valuation.
 
 ## Status
 
-The Canvas Widget **全球指数估值分位看板** is available with three selectable indices: 沪深300、标普500、纳斯达克100. No scheduled tasks have been created; updates are manual.
+The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）and 中证白酒（PB）. No scheduled tasks have been created; updates are manual.
 
-Full available history is complete for all three indices through 2026-12-01: 沪深300 from 2005-04-08 (5,260 rows), 标普500 from 1996-06-20 (7,661 rows), and 纳斯达克100 from 2011-04-01 (3,940 rows). The chart uses all of this history and expands as new dates are added.
+Full available history is complete for all four indices. 中证白酒（399997.SZ）uses PB and has 2,882 valid observations from 2015-01-21 through 2026-12-01; its index base date is 2008-12-31, but earlier blank PB cells are excluded rather than treated as zero or estimated. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
 
-The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily PE and close series are written to `data/history/`. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
+The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
+
+## Adding indices
+
+Only indices with **more than 7 years of valid observations for the selected metric** may be added directly. At exactly 7 years or less, obtain the user's explicit second confirmation before registry changes or bulk fetching. Use the first non-null metric observation to determine coverage, not the index base or publication date. The metric-routing and three-column card rules are recorded in `AGENTS.md`.
 
 ## Manual update
 
@@ -32,9 +36,9 @@ python3 scripts/bootstrap_full_history.py
 
 For a single unbounded resumable bootstrap, use `python3 scripts/bootstrap_history.py --end-date 2026-12-01`.
 
-Only completed market sessions appear in the dashboard. 沪深300 admits the current date after 15:47 Asia/Shanghai. 标普500 and 纳斯达克100 admit a session after 17:00 America/New_York; otherwise the latest prior completed session is used. The same cutoff applies to summary values, chart series, percentiles, and statistics.
+Only completed market sessions appear in the dashboard. A-share indices, including 沪深300 and 中证白酒, admit the current date after 15:47 Asia/Shanghai. US indices admit a session after 17:00 America/New_York; otherwise the latest prior completed session is used. The same cutoff applies to summary values, chart series, percentiles, and statistics.
 
-The visible chart uses all downloaded history and expands automatically as new dates arrive. Its 20th/50th/80th percentile reference lines are recalculated from all visible PE observations after every build. Missing intervals longer than 14 days remain visual gaps rather than interpolated lines. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th PE percentiles; standard deviation is population standard deviation.
+The visible chart uses all downloaded history and expands automatically as new dates arrive. Its 20th/50th/80th percentile reference lines are recalculated from all visible observations of the selected metric after every build. Missing intervals longer than 14 days remain visual gaps rather than interpolated lines. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th metric percentiles; standard deviation is population standard deviation.
 
 ## Project files
 

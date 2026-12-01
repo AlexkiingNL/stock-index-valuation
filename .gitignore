@@ -20,3 +20,6 @@ venv/
 
 # Runtime logs (local only, not for public repo)
 logs/
+
+# Rejected/invalid data quarantine (not for public repo)
+data/ignored/

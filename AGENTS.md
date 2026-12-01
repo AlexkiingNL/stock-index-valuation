@@ -7,3 +7,20 @@
 ## Development
 - Keep implementation and operating instructions in `README.md` current.
 - Before adding a runtime or framework, document its setup and verification commands in `README.md`.
+
+## Index configuration and valuation metric routing
+- Keep the canonical index registry and card order in `scripts/bootstrap_history.py` under `INDICES`. Each entry defines `code`, `name`, `start`, `metric`, and `market`; verify the code and available history with the data source before fetching.
+- **History-length gate:** only indices with **more than 7 years of valid observations for the selected metric** may be added directly. At exactly 7 years or less, pause and obtain the user's explicit second confirmation before registry changes or bulk fetching. Determine this from the first non-null metric observation, not merely the index base or publication date.
+- Explicit per-index overrides take precedence over generic routing. **中证白酒（399997.SZ）uses PB（市净率）**. Its index base date is 2008-12-31, but verified PB history starts on 2015-01-21; earlier blank PB cells are not valid valuation data.
+- Generic routing:
+  - 盈利稳定的核心宽基、红利质量、成熟消费和成熟医药：使用 **PE**。
+  - 强周期且账面资产有解释力、ROE 和会计口径相对可比的板块（如金融、资源、资本品）：使用 **PB**。不能把成长、消费、医药统一映射为 PB；其盈利稳定时优先 PE，盈利尚未稳定时优先 PS，只有账面净资产确有解释力时才用 PB。
+  - 红利策略：使用 **DY（现金股息率）**，并检查分红率、自由现金流、一次性分红和除息影响，不能仅按静态高股息判断便宜。
+  - 盈利尚未稳定的互联网、信息技术和早期成长板块：使用 **PS（市销率）**；成熟且盈利稳定后回到 PE，不把全部成长板块固定为 PS 或 PB。
+- The Widget data contract is metric-neutral: use `metric` plus `value` for cards, charts, statistics, and hover readouts. Never store PB/PS/DY in a field labeled PE or display the wrong unit.
+- When adding an index, add its registry entry in the desired card-order position, run the resumable history bootstrap, rebuild the dashboard, and validate the Widget. Do not repeat historical ranges already saved.
+
+## Index card layout
+- Use a fixed **three-column** grid with row-major insertion order. Never switch to four or five columns to fit more indices.
+- The first row is 沪深300、标普500、纳斯达克100. The fourth index goes under 沪深300, the fifth under 标普500, the sixth under 纳斯达克100, and subsequent indices continue row by row in registry order.
+- Do not shrink the existing cards or change the established chart dimensions merely to fit a new card row. Preserve the current page/frame unless the user explicitly approves a size change.
