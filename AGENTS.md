@@ -30,3 +30,4 @@
 - Use a fixed **three-column** grid with row-major insertion order. Never switch to four or five columns to fit more indices.
 - The first row is 沪深300、标普500、纳斯达克100. The fourth index goes under 沪深300, the fifth under 标普500, the sixth under 纳斯达克100, and subsequent indices continue row by row in registry order.
 - Do not shrink the existing cards or change the established chart dimensions merely to fit a new card row. Preserve the current page/frame unless the user explicitly approves a size change.
+- The left statistics rail is **hidden by default** so the chart uses the full available width. Keep its data and rendering code for possible future restoration, but do not show it again unless the user asks.

@@ -82,7 +82,7 @@
     .legend-mark.median { height: 0; background: none; border-block-start: 1px dashed var(--kimi-color-text-quaternary); }
     .legend-mark.danger { height: 0; background: none; border-block-start: 1px dashed var(--kimi-chart-2); }
     .legend-mark.opportunity { height: 0; background: none; border-block-start: 1px dashed var(--kimi-chart-3); }
-    .chart-body { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--kimi-space-4); align-items: start; }
+    .chart-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start; }
     .chart-wrap { position: relative; width: 100%; height: 380px; }
     #valuation-chart { display: block; width: 100%; height: 100%; }
     .chart-tooltip {
@@ -117,15 +117,7 @@
     }
     .empty-title { font-size: 15px; line-height: 22px; color: var(--kimi-color-text-secondary); }
     .empty-detail { font-size: 12px; line-height: 18px; color: var(--kimi-color-text-tertiary); }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0;
-      align-content: start;
-      padding-block: 0;
-      padding-inline-end: var(--kimi-space-1);
-      border-inline-end: 1px solid var(--kimi-color-border);
-    }
+    .stats-grid { display: none; }
     .stat { min-width: 0; padding-block: var(--kimi-space-1); border-block-end: 1px solid var(--kimi-color-border); }
     .stat:first-child { padding-block-start: 0; }
     .stat:last-child { border-block-end: 0; }
@@ -133,7 +125,7 @@
     .stat-value { font-size: 16px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .stat-value.missing { color: var(--kimi-color-text-quaternary); font-weight: 400; }
     @media (max-width: 860px) {
-      .chart-body { grid-template-columns: 88px minmax(0, 1fr); gap: var(--kimi-space-2); }
+      .chart-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .chart-wrap { height: 300px; }
       .chart-tooltip { font-size: 11px; }
     }
