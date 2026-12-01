@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-01T23:19:15+08:00",
+  "generatedAt": "2026-12-01T23:48:34+08:00",
   "status": "ready",
   "sourceNote": "走势图与分位线使用全部已获取历史并随数据增长重算，统计栏及当前分位采用近10年窗口；危险值=80%分位，机会值=20%分位。",
   "indices": [
@@ -26330,7 +26330,8 @@
         "opportunity": 11.394260000000001
       },
       "metric": "PE",
-      "value": 13.6479
+      "value": 13.6479,
+      "percentile": 56.5779
     },
     {
       "id": "sp500",
@@ -64658,7 +64659,8 @@
         "opportunity": 17.2637
       },
       "metric": "PE",
-      "value": 22.6744
+      "value": 22.6744,
+      "percentile": 58.0548
     },
     {
       "id": "ndx100",
@@ -84381,7 +84383,8 @@
         "opportunity": 21.05318
       },
       "metric": "PE",
-      "value": 25.6101
+      "value": 25.6101,
+      "percentile": 45.2399
     },
     {
       "id": "baijiu",
@@ -98819,7 +98822,8 @@
         "median": 6.6234,
         "danger": 9.193840000000002,
         "opportunity": 4.545640000000001
-      }
+      },
+      "percentile": 16.204
     },
     {
       "id": "divlow",
@@ -114587,7 +114591,8 @@
         "median": 4.84215,
         "danger": 3.8945200000000004,
         "opportunity": 5.74682
-      }
+      },
+      "percentile": 41.3278
     }
   ]
 }

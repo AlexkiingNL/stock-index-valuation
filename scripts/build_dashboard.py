@@ -125,6 +125,14 @@ def calculate_chart_statistics(history: pd.DataFrame, metric: str = "PE"):
     return metric_quantiles(history["value"].to_numpy(dtype=float), metric)
 
 
+def calculate_full_percentile(history: pd.DataFrame):
+    if history.empty:
+        return None
+    current = float(history.iloc[-1]["value"])
+    values = history["value"].to_numpy(dtype=float)
+    return round(float(np.mean(values <= current) * 100), 4)
+
+
 def new_item(index_id: str, config):
     return {
         "id": index_id,
@@ -134,6 +142,7 @@ def new_item(index_id: str, config):
         "metric": config["metric"],
         "asOf": None,
         "value": None,
+        "percentile": None,
         "percentile10y": None,
         "stale": True,
         "series": [],
@@ -168,6 +177,7 @@ def main():
         history = load_history(index_id)
         latest, _, calculated = calculate_statistics(history, config["metric"])
         item["chartStats"] = calculate_chart_statistics(history, config["metric"])
+        item["percentile"] = calculate_full_percentile(history)
         actual_is_current = latest is not None
         if actual_is_current:
             item["asOf"] = latest["date"].strftime("%Y-%m-%d")

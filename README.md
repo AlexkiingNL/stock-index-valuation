@@ -8,6 +8,10 @@ The Canvas Widget **全球指数估值分位看板** uses a fixed three-column c
 
 Full available history is complete for all five indices. 中证白酒 has 2,882 valid PB observations from 2015-01-21 through 2026-12-01. 红利低波（H30269.CSI）has 3,148 valid DY observations from 2013-12-19 through 2026-12-01 and passes the >7-year gate. DY uses inverse valuation semantics: 20% is 危险值 and 80% is 机会值. Visual semantics remain uniform: 高估值区间 is always at the top and 低估值区间 at the bottom. For DY, only the metric-to-y-axis mapping is inverted, so low yield appears above and high yield below; zone labels and colors are not reversed. Values carry a `%` suffix. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
 
+The dashboard defaults to **近10年** for current decisions and offers a manual **近10年／上市以来** switch. 上市以来 uses all valid downloaded observations, whose start may be later than the index base date when the metric was unavailable. Switching windows synchronously updates card percentiles, progress bars and colors, chart series, reference lines, valuation zones, titles, and empty-state readouts.
+
+Card progress-bar length equals `clamp(percentileForWindow, 0, 100)%`, not index size or risk. For PE/PB/PS, colors are red ≥80% 高估值, yellow 50–80% 合理偏高, blue 20–50% 合理偏低, and green <20% 低估值. DY maps the same valuation meanings in reverse numeric order: green ≥80%, blue 50–80%, yellow 20–50%, and red <20%.
+
 The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
 
 ## Adding indices
