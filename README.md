@@ -4,7 +4,7 @@ Project repository for stock index valuation.
 
 ## Status
 
-The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）、中证白酒（PB）and 红利低波（DY）. No scheduled tasks have been created; updates are manual.
+The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）、中证白酒（PB）and 红利低波（DY）. A scheduled task updates the dashboard at 08:30 Asia/Shanghai from Tuesday through Saturday and sends a deterministic Telegram summary with current valuation zones and cross-zone changes.
 
 Full available history is complete for all five indices. 中证白酒 has 2,882 valid PB observations from 2015-01-21 through 2026-12-01. 红利低波（H30269.CSI）has 3,148 valid DY observations from 2013-12-19 through 2026-12-01 and passes the >7-year gate. DY uses inverse valuation semantics: 20% is 危险值 and 80% is 机会值. Visual semantics remain uniform: 高估值区间 is always at the top and 低估值区间 at the bottom. For DY, only the metric-to-y-axis mapping is inverted, so low yield appears above and high yield below; zone labels and colors are not reversed. Values carry a `%` suffix. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
 
@@ -18,9 +18,9 @@ The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored
 
 Only indices with **more than 7 years of valid observations for the selected metric** may be added directly. At exactly 7 years or less, obtain the user's explicit second confirmation before registry changes or bulk fetching. Use the first non-null metric observation to determine coverage, not the index base or publication date. The metric-routing and three-column card rules are recorded in `AGENTS.md`.
 
-## Manual update
+## Manual and scheduled updates
 
-Say **“更新看板”** or **“更新数据”** to trigger the same manual workflow; there is no scheduled task.
+Say **“更新看板”** or **“更新数据”** to trigger the manual workflow. Manual updates do not send Telegram messages.
 
 Run from the repository root:
 
@@ -28,7 +28,20 @@ Run from the repository root:
 python3 scripts/manual_update.py
 ```
 
-This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. It starts immediately after the saved breakpoint rather than routinely refetching a fixed 7-day window: October 2 is fetched alone when the previous session was October 1, while October 2–30 is fetched when updating on October 30. A saved session is requested again only if its file was written before that session's finalized close, allowing provisional values to be replaced. To rebuild from existing CSV files without any network request:
+This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. It starts immediately after the saved breakpoint rather than routinely refetching a fixed 7-day window: October 2 is fetched alone when the previous session was October 1, while October 2–30 is fetched when updating on October 30. A saved session is requested again only if its file was written before that session's finalized close, allowing provisional values to be replaced.
+
+The existing scheduled task runs `python3 scripts/scheduled_update.py` at 08:30 Asia/Shanghai from Tuesday through Saturday. This wrapper calls the manual update exactly once, then sends the Telegram summary. Exit code 0 means update and delivery succeeded; exit code 2 means data updated but Telegram delivery failed, which does not mark valid data as stale; other nonzero codes come from the update.
+
+Telegram credentials live only in the Git-ignored `.env.telegram` file with owner-only permissions:
+
+```bash
+export TELEGRAM_BOT_TOKEN="replace-locally"
+export TELEGRAM_CHAT_ID="replace-locally"
+```
+
+Never commit or print the real token. Preview the deterministic summary without credentials or network access with `python3 scripts/telegram_notify.py --dry-run`; test live delivery with `python3 scripts/telegram_notify.py --test`.
+
+To rebuild from existing CSV files without any network request:
 
 ```bash
 python3 scripts/build_dashboard.py
@@ -56,9 +69,12 @@ The visible chart uses all downloaded history and expands automatically as new d
 - `scripts/bootstrap_with_cooldown.py`: rate-limit cooldown runner.
 - `scripts/build_dashboard.py`: CSV merger, statistics calculator, and Widget refresher.
 - `scripts/manual_update.py`: manual update entry point with stale-state handling.
+- `scripts/scheduled_update.py`: scheduled update wrapper with separate update and delivery exit states.
+- `scripts/telegram_notify.py`: deterministic near-10-year summary, cross-zone comparison, and Telegram sender.
+- `tests/test_telegram_notify.py`: zone, change, metric-unit, and stale-state notification tests.
 - `logs/bootstrap_calls.jsonl`: per-call audit log.
 
-The Widget uses native HTML, CSS, JavaScript, and SVG; it has no package installation or local development-server requirement. Python dependencies are pandas and numpy from the managed runtime. Verify Python syntax with `python3 -m py_compile scripts/*.py`; validate the persistent Widget with `Widget.validate` after HTML changes.
+The Widget uses native HTML, CSS, JavaScript, and SVG; it has no package installation or local development-server requirement. Python dependencies are pandas and numpy from the managed runtime. Verify Python syntax with `python3 -m py_compile scripts/*.py`, run notification tests with `python3 -m unittest tests/test_telegram_notify.py`, and validate the persistent Widget with `Widget.validate` after HTML changes.
 
 ## Repository sync
 

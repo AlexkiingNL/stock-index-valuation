@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-01T23:48:34+08:00",
+  "generatedAt": "2026-12-02T12:20:09+08:00",
   "status": "ready",
   "sourceNote": "走势图与分位线使用全部已获取历史并随数据增长重算，统计栏及当前分位采用近10年窗口；危险值=80%分位，机会值=20%分位。",
   "indices": [
@@ -26338,8 +26338,8 @@
       "name": "标普500",
       "code": "SPX.GI",
       "market": "美股",
-      "asOf": "2026-11-30",
-      "percentile10y": 24.3136,
+      "asOf": "2026-12-01",
+      "percentile10y": 24.3534,
       "stale": false,
       "series": [
         {
@@ -64641,34 +64641,39 @@
           "date": "2026-11-30",
           "value": 22.6744,
           "close": 7344.73
+        },
+        {
+          "date": "2026-12-01",
+          "value": 22.6746,
+          "close": 7404.2
         }
       ],
       "stats": {
         "median": 24.5635,
         "danger": 28.43292,
         "opportunity": 21.91856,
-        "mean": 25.423905571030637,
-        "std": 4.418598611202067,
-        "plus1Std": 29.842504182232705,
-        "minus1Std": 21.00530695982857,
-        "zScore": -0.6222573745576414
+        "mean": 25.42382144846797,
+        "std": 4.418648939844723,
+        "plus1Std": 29.84247038831269,
+        "minus1Std": 21.005172508623247,
+        "zScore": -0.6221859862360051
       },
       "chartStats": {
-        "median": 21.0984,
-        "danger": 25.891280000000002,
-        "opportunity": 17.2637
+        "median": 21.1014,
+        "danger": 25.8912,
+        "opportunity": 17.2641
       },
       "metric": "PE",
-      "value": 22.6744,
-      "percentile": 58.0548
+      "value": 22.6746,
+      "percentile": 58.0603
     },
     {
       "id": "ndx100",
       "name": "纳斯达克100",
       "code": "NDX.GI",
       "market": "美股",
-      "asOf": "2026-11-30",
-      "percentile10y": 15.9172,
+      "asOf": "2026-12-01",
+      "percentile10y": 15.957,
       "stale": false,
       "series": [
         {
@@ -84365,26 +84370,31 @@
           "date": "2026-11-30",
           "value": 25.6101,
           "close": 27065.43
+        },
+        {
+          "date": "2026-12-01",
+          "value": 25.6101,
+          "close": 27523.77
         }
       ],
       "stats": {
         "median": 31.2051,
         "danger": 35.68598,
         "opportunity": 26.67438,
-        "mean": 31.13799637883008,
-        "std": 4.738210687122082,
-        "plus1Std": 35.876207065952165,
-        "minus1Std": 26.399785691707997,
-        "zScore": -1.1666632709799662
+        "mean": 31.1378814166335,
+        "std": 4.738341301339884,
+        "plus1Std": 35.876222717973384,
+        "minus1Std": 26.399540115293618,
+        "zScore": -1.1666068493357336
       },
       "chartStats": {
-        "median": 26.9222,
-        "danger": 34.49134,
-        "opportunity": 21.05318
+        "median": 26.91875,
+        "danger": 34.490919999999996,
+        "opportunity": 21.05384
       },
       "metric": "PE",
       "value": 25.6101,
-      "percentile": 45.2399
+      "percentile": 45.2538
     },
     {
       "id": "baijiu",

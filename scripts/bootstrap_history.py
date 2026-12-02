@@ -93,6 +93,16 @@ def session_finalized_at(index_id: str, session_date: dt.date):
     return dt.datetime.combine(session_date, dt.time(17, 0), tzinfo=ZoneInfo("America/New_York"))
 
 
+def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.date:
+    """最新已定稿的日期：定稿时刻之前不请求当日数据，避免空窗口调用失败。"""
+    timezone = session_finalized_at(index_id, dt.date(2000, 1, 1)).tzinfo
+    local_now = (now or dt.datetime.now(timezone)).astimezone(timezone)
+    eligible = local_now.date()
+    if local_now < session_finalized_at(index_id, eligible):
+        eligible -= dt.timedelta(days=1)
+    return eligible
+
+
 def existing_coverage(index_id: str):
     coverage = []
     for path in sorted((ROOT / "data" / "raw" / index_id).glob("*.csv")):
@@ -176,22 +186,23 @@ def main():
     plan = []
     for index_id in args.indices:
         config = INDICES[index_id]
+        index_end = min(end_date, latest_eligible_date(index_id))
         start_date = day(config["start"])
         if args.recent_years:
             try:
-                recent_start = end_date.replace(year=end_date.year - args.recent_years)
+                recent_start = index_end.replace(year=index_end.year - args.recent_years)
             except ValueError:
-                recent_start = end_date.replace(year=end_date.year - args.recent_years, month=2, day=28)
+                recent_start = index_end.replace(year=index_end.year - args.recent_years, month=2, day=28)
             start_date = max(start_date, recent_start)
         coverage = existing_coverage(index_id)
         if args.refresh_days > 0:
-            refresh_start = end_date - dt.timedelta(days=args.refresh_days)
+            refresh_start = index_end - dt.timedelta(days=args.refresh_days)
             coverage = [
                 (start, min(end, refresh_start))
                 for start, end in coverage
                 if start <= refresh_start and start <= min(end, refresh_start)
             ]
-        windows = list(quarter_windows(start_date, end_date))
+        windows = list(quarter_windows(start_date, index_end))
         if args.reverse:
             windows.reverse()
         for qstart, qend in windows:
