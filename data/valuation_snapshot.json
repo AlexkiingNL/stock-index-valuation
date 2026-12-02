@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-02T15:09:36+08:00",
+  "schemaVersion": "3.0.0",
+  "generatedAt": "2026-12-02T23:51:23+08:00",
   "status": "ready",
-  "sourceNote": "走势图与分位线使用全部已获取历史并随数据增长重算，统计栏及当前分位采用近10年窗口；危险值=80%分位，机会值=20%分位。",
+  "sourceNote": "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率。",
   "indices": [
     {
       "id": "csi300",
@@ -26331,7 +26331,10 @@
       },
       "metric": "PE",
       "value": 13.6479,
-      "percentile": 56.5779
+      "percentile": 56.5779,
+      "kind": "valuation",
+      "frequency": "D",
+      "unit": "倍"
     },
     {
       "id": "sp500",
@@ -64665,7 +64668,10 @@
       },
       "metric": "PE",
       "value": 22.6746,
-      "percentile": 58.0603
+      "percentile": 58.0603,
+      "kind": "valuation",
+      "frequency": "D",
+      "unit": "倍"
     },
     {
       "id": "ndx100",
@@ -84394,7 +84400,10 @@
       },
       "metric": "PE",
       "value": 25.6101,
-      "percentile": 45.2538
+      "percentile": 45.2538,
+      "kind": "valuation",
+      "frequency": "D",
+      "unit": "倍"
     },
     {
       "id": "baijiu",
@@ -98833,7 +98842,10 @@
         "danger": 9.193840000000002,
         "opportunity": 4.545640000000001
       },
-      "percentile": 16.204
+      "percentile": 16.204,
+      "kind": "valuation",
+      "frequency": "D",
+      "unit": "倍"
     },
     {
       "id": "divlow",
@@ -114602,7 +114614,2054 @@
         "danger": 3.8945200000000004,
         "opportunity": 5.74682
       },
-      "percentile": 41.3278
+      "percentile": 41.3278,
+      "kind": "valuation",
+      "frequency": "D",
+      "unit": "%"
+    },
+    {
+      "id": "a_greed",
+      "name": "大A贪婪指数",
+      "code": "沪深合计",
+      "market": "A股",
+      "kind": "greed",
+      "metric": "GREED",
+      "frequency": "M",
+      "unit": "亿元",
+      "asOf": "2026-11-30",
+      "value": 21640.952572,
+      "percentile": 53.9394,
+      "percentile10y": 53.3333,
+      "stale": false,
+      "series": [
+        {
+          "date": "2010-03-31",
+          "value": 0.064956,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-04-30",
+          "value": 3.814434,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-05-31",
+          "value": 10.264157,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-06-30",
+          "value": 14.836604,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-07-30",
+          "value": 25.067871,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-08-31",
+          "value": 37.593426,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-09-30",
+          "value": 46.859233,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-10-29",
+          "value": 69.510665,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-11-30",
+          "value": 93.81654,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2010-12-31",
+          "value": 127.605828,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-01-31",
+          "value": 143.826713,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-02-28",
+          "value": 165.235934,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-03-31",
+          "value": 207.825487,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-04-29",
+          "value": 239.606662,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-05-31",
+          "value": 255.836008,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-06-30",
+          "value": 271.329087,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-07-29",
+          "value": 319.061602,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-08-31",
+          "value": 340.450142,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-09-30",
+          "value": 333.863117,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-10-31",
+          "value": 330.667611,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-11-30",
+          "value": 371.798267,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2011-12-30",
+          "value": 375.477639,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-01-31",
+          "value": 349.813304,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-02-29",
+          "value": 397.59473,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-03-30",
+          "value": 458.93677,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-04-27",
+          "value": 473.954987,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-05-31",
+          "value": 557.705936,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-06-29",
+          "value": 598.381871,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-07-31",
+          "value": 627.723387,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-08-31",
+          "value": 662.091882,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-09-28",
+          "value": 685.382909,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-10-31",
+          "value": 752.719126,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-11-30",
+          "value": 747.454304,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2012-12-31",
+          "value": 856.943917,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-01-31",
+          "value": 1138.737327,
+          "trend10y": null,
+          "deviation10y": null,
+          "score10y": null,
+          "trendAll": null,
+          "deviationAll": null,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-02-28",
+          "value": 1362.231529,
+          "trend10y": 879.245452,
+          "deviation10y": 0.54931882,
+          "score10y": null,
+          "trendAll": 879.245452,
+          "deviationAll": 0.54931882,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-03-29",
+          "value": 1608.286478,
+          "trend10y": 980.836842,
+          "deviation10y": 0.63970847,
+          "score10y": null,
+          "trendAll": 980.836842,
+          "deviationAll": 0.63970847,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-04-26",
+          "value": 1742.967676,
+          "trend10y": 1086.624163,
+          "deviation10y": 0.60402072,
+          "score10y": null,
+          "trendAll": 1086.624163,
+          "deviationAll": 0.60402072,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-05-31",
+          "value": 2176.290889,
+          "trend10y": 1225.586622,
+          "deviation10y": 0.77571365,
+          "score10y": null,
+          "trendAll": 1225.586622,
+          "deviationAll": 0.77571365,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-06-28",
+          "value": 2185.216504,
+          "trend10y": 1353.180537,
+          "deviation10y": 0.61487432,
+          "score10y": null,
+          "trendAll": 1353.180537,
+          "deviationAll": 0.61487432,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-07-31",
+          "value": 2284.137754,
+          "trend10y": 1479.043383,
+          "deviation10y": 0.54433452,
+          "score10y": null,
+          "trendAll": 1479.043383,
+          "deviationAll": 0.54433452,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-08-30",
+          "value": 2484.80053,
+          "trend10y": 1612.673105,
+          "deviation10y": 0.54079616,
+          "score10y": null,
+          "trendAll": 1612.673105,
+          "deviationAll": 0.54079616,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-09-30",
+          "value": 2827.131742,
+          "trend10y": 1765.976985,
+          "deviation10y": 0.60088821,
+          "score10y": null,
+          "trendAll": 1765.976985,
+          "deviationAll": 0.60088821,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-10-31",
+          "value": 3109.630822,
+          "trend10y": 1931.706256,
+          "deviation10y": 0.60978452,
+          "score10y": null,
+          "trendAll": 1931.706256,
+          "deviationAll": 0.60978452,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-11-29",
+          "value": 3234.616921,
+          "trend10y": 2095.0701,
+          "deviation10y": 0.54391823,
+          "score10y": null,
+          "trendAll": 2095.0701,
+          "deviationAll": 0.54391823,
+          "scoreAll": null
+        },
+        {
+          "date": "2013-12-31",
+          "value": 3434.701489,
+          "trend10y": 2262.579302,
+          "deviation10y": 0.5180469,
+          "score10y": null,
+          "trendAll": 2262.579302,
+          "deviationAll": 0.5180469,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-01-30",
+          "value": 3471.839979,
+          "trend10y": 2420.378971,
+          "deviation10y": 0.43441999,
+          "score10y": null,
+          "trendAll": 2420.378971,
+          "deviationAll": 0.43441999,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-02-28",
+          "value": 3836.863303,
+          "trend10y": 2595.812745,
+          "deviation10y": 0.4780971,
+          "score10y": null,
+          "trendAll": 2595.812745,
+          "deviationAll": 0.4780971,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-03-31",
+          "value": 3926.254761,
+          "trend10y": 2765.446475,
+          "deviation10y": 0.41975439,
+          "score10y": null,
+          "trendAll": 2765.446475,
+          "deviationAll": 0.41975439,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-04-30",
+          "value": 3937.874813,
+          "trend10y": 2923.721346,
+          "deviation10y": 0.34687077,
+          "score10y": null,
+          "trendAll": 2923.721346,
+          "deviationAll": 0.34687077,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-05-30",
+          "value": 3914.524451,
+          "trend10y": 3068.926838,
+          "deviation10y": 0.27553528,
+          "score10y": null,
+          "trendAll": 3068.926838,
+          "deviationAll": 0.27553528,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-06-30",
+          "value": 4034.109044,
+          "trend10y": 3212.830912,
+          "deviation10y": 0.25562445,
+          "score10y": null,
+          "trendAll": 3212.830912,
+          "deviationAll": 0.25562445,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-07-31",
+          "value": 4400.265559,
+          "trend10y": 3373.616736,
+          "deviation10y": 0.30431697,
+          "score10y": null,
+          "trendAll": 3373.616736,
+          "deviationAll": 0.30431697,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-08-29",
+          "value": 5200.942155,
+          "trend10y": 3581.200514,
+          "deviation10y": 0.45229013,
+          "score10y": null,
+          "trendAll": 3581.200514,
+          "deviationAll": 0.45229013,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-09-30",
+          "value": 6074.106667,
+          "trend10y": 3836.945358,
+          "deviation10y": 0.5830579,
+          "score10y": null,
+          "trendAll": 3836.945358,
+          "deviationAll": 0.5830579,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-10-31",
+          "value": 6975.905687,
+          "trend10y": 4139.024271,
+          "deviation10y": 0.68539859,
+          "score10y": null,
+          "trendAll": 4139.024271,
+          "deviationAll": 0.68539859,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-11-28",
+          "value": 8189.266663,
+          "trend10y": 4505.115135,
+          "deviation10y": 0.81777078,
+          "score10y": null,
+          "trendAll": 4505.115135,
+          "deviationAll": 0.81777078,
+          "scoreAll": null
+        },
+        {
+          "date": "2014-12-31",
+          "value": 10173.728734,
+          "trend10y": 4982.133434,
+          "deviation10y": 1.0420426,
+          "score10y": null,
+          "trendAll": 4982.133434,
+          "deviationAll": 1.0420426,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-01-30",
+          "value": 11259.330199,
+          "trend10y": 5502.313216,
+          "deviation10y": 1.04629031,
+          "score10y": null,
+          "trendAll": 5502.313216,
+          "deviationAll": 1.04629031,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-02-27",
+          "value": 11523.768816,
+          "trend10y": 6009.008746,
+          "deviation10y": 0.91774872,
+          "score10y": null,
+          "trendAll": 6009.008746,
+          "deviationAll": 0.91774872,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-03-31",
+          "value": 14858.801518,
+          "trend10y": 6699.598277,
+          "deviation10y": 1.21786455,
+          "score10y": null,
+          "trendAll": 6699.598277,
+          "deviationAll": 1.21786455,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-04-30",
+          "value": 18310.165619,
+          "trend10y": 7568.239256,
+          "deviation10y": 1.41934286,
+          "score10y": null,
+          "trendAll": 7568.239256,
+          "deviationAll": 1.41934286,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-05-29",
+          "value": 20719.582197,
+          "trend10y": 8537.742772,
+          "deviation10y": 1.42682202,
+          "score10y": null,
+          "trendAll": 8537.742772,
+          "deviationAll": 1.42682202,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-06-30",
+          "value": 20446.665061,
+          "trend10y": 9437.243604,
+          "deviation10y": 1.16659291,
+          "score10y": null,
+          "trendAll": 9437.243604,
+          "deviationAll": 1.16659291,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-07-31",
+          "value": 13354.166309,
+          "trend10y": 9861.239296,
+          "deviation10y": 0.35420771,
+          "score10y": null,
+          "trendAll": 9861.239296,
+          "deviationAll": 0.35420771,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-08-31",
+          "value": 10559.605259,
+          "trend10y": 10096.117844,
+          "deviation10y": 0.04590749,
+          "score10y": null,
+          "trendAll": 10096.117844,
+          "deviationAll": 0.04590749,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-09-30",
+          "value": 9040.509761,
+          "trend10y": 10228.794872,
+          "deviation10y": -0.11617059,
+          "score10y": null,
+          "trendAll": 10228.794872,
+          "deviationAll": -0.11617059,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-10-30",
+          "value": 10302.06853,
+          "trend10y": 10425.926611,
+          "deviation10y": -0.01187982,
+          "score10y": null,
+          "trendAll": 10425.926611,
+          "deviationAll": -0.01187982,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-11-30",
+          "value": 11932.566115,
+          "trend10y": 10704.320156,
+          "deviation10y": 0.11474301,
+          "score10y": null,
+          "trendAll": 10704.320156,
+          "deviationAll": 0.11474301,
+          "scoreAll": null
+        },
+        {
+          "date": "2015-12-31",
+          "value": 11713.072077,
+          "trend10y": 10955.358318,
+          "deviation10y": 0.06916376,
+          "score10y": null,
+          "trendAll": 10955.358318,
+          "deviationAll": 0.06916376,
+          "scoreAll": null
+        },
+        {
+          "date": "2016-01-29",
+          "value": 9071.077825,
+          "trend10y": 11047.100761,
+          "deviation10y": -0.17887254,
+          "score10y": 0.0,
+          "trendAll": 11047.100761,
+          "deviationAll": -0.17887254,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2016-02-29",
+          "value": 8508.721217,
+          "trend10y": 11102.499145,
+          "deviation10y": -0.23362109,
+          "score10y": 0.0,
+          "trendAll": 11102.499145,
+          "deviationAll": -0.23362109,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2016-03-31",
+          "value": 8786.259033,
+          "trend10y": 11168.86252,
+          "deviation10y": -0.21332553,
+          "score10y": 2.7027,
+          "trendAll": 11168.86252,
+          "deviationAll": -0.21332553,
+          "scoreAll": 2.7027
+        },
+        {
+          "date": "2016-04-29",
+          "value": 8570.367016,
+          "trend10y": 11219.415391,
+          "deviation10y": -0.23611287,
+          "score10y": 0.0,
+          "trendAll": 11219.415391,
+          "deviationAll": -0.23611287,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2016-05-31",
+          "value": 8269.821657,
+          "trend10y": 11250.683111,
+          "deviation10y": -0.26494937,
+          "score10y": 0.0,
+          "trendAll": 11250.683111,
+          "deviationAll": -0.26494937,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2016-06-30",
+          "value": 8508.930915,
+          "trend10y": 11291.65801,
+          "deviation10y": -0.24644096,
+          "score10y": 2.5,
+          "trendAll": 11291.65801,
+          "deviationAll": -0.24644096,
+          "scoreAll": 2.5
+        },
+        {
+          "date": "2016-07-29",
+          "value": 8637.290601,
+          "trend10y": 11336.158433,
+          "deviation10y": -0.23807605,
+          "score10y": 4.878,
+          "trendAll": 11336.158433,
+          "deviationAll": -0.23807605,
+          "scoreAll": 4.878
+        },
+        {
+          "date": "2016-08-31",
+          "value": 8997.152569,
+          "trend10y": 11395.648201,
+          "deviation10y": -0.2104747,
+          "score10y": 14.2857,
+          "trendAll": 11395.648201,
+          "deviationAll": -0.2104747,
+          "scoreAll": 14.2857
+        },
+        {
+          "date": "2016-09-30",
+          "value": 8686.656044,
+          "trend10y": 11435.99672,
+          "deviation10y": -0.24041111,
+          "score10y": 4.6512,
+          "trendAll": 11435.99672,
+          "deviationAll": -0.24041111,
+          "scoreAll": 4.6512
+        },
+        {
+          "date": "2016-10-31",
+          "value": 9077.001778,
+          "trend10y": 11492.672467,
+          "deviation10y": -0.21019225,
+          "score10y": 18.1818,
+          "trendAll": 11492.672467,
+          "deviationAll": -0.21019225,
+          "scoreAll": 18.1818
+        },
+        {
+          "date": "2016-11-30",
+          "value": 9721.856215,
+          "trend10y": 11577.135356,
+          "deviation10y": -0.16025373,
+          "score10y": 22.2222,
+          "trendAll": 11577.135356,
+          "deviationAll": -0.16025373,
+          "scoreAll": 22.2222
+        },
+        {
+          "date": "2016-12-30",
+          "value": 9357.696769,
+          "trend10y": 11639.564534,
+          "deviation10y": -0.19604408,
+          "score10y": 19.5652,
+          "trendAll": 11639.564534,
+          "deviationAll": -0.19604408,
+          "scoreAll": 19.5652
+        },
+        {
+          "date": "2017-01-26",
+          "value": 8650.104378,
+          "trend10y": 11664.892327,
+          "deviation10y": -0.2584497,
+          "score10y": 2.1277,
+          "trendAll": 11664.892327,
+          "deviationAll": -0.2584497,
+          "scoreAll": 2.1277
+        },
+        {
+          "date": "2017-02-28",
+          "value": 9063.452613,
+          "trend10y": 11707.526738,
+          "deviation10y": -0.22584395,
+          "score10y": 14.5833,
+          "trendAll": 11707.526738,
+          "deviationAll": -0.22584395,
+          "scoreAll": 14.5833
+        },
+        {
+          "date": "2017-03-31",
+          "value": 9180.246684,
+          "trend10y": 11752.866732,
+          "deviation10y": -0.21889298,
+          "score10y": 16.3265,
+          "trendAll": 11752.866732,
+          "deviationAll": -0.21889298,
+          "scoreAll": 16.3265
+        },
+        {
+          "date": "2017-04-28",
+          "value": 9046.79026,
+          "trend10y": 11789.346313,
+          "deviation10y": -0.23263004,
+          "score10y": 14.0,
+          "trendAll": 11789.346313,
+          "deviationAll": -0.23263004,
+          "scoreAll": 14.0
+        },
+        {
+          "date": "2017-05-31",
+          "value": 8648.150029,
+          "trend10y": 11805.444942,
+          "deviation10y": -0.26744396,
+          "score10y": 0.0,
+          "trendAll": 11805.444942,
+          "deviationAll": -0.26744396,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2017-06-30",
+          "value": 8756.063407,
+          "trend10y": 11824.840376,
+          "deviation10y": -0.25951953,
+          "score10y": 3.8462,
+          "trendAll": 11824.840376,
+          "deviationAll": -0.25951953,
+          "scoreAll": 3.8462
+        },
+        {
+          "date": "2017-07-31",
+          "value": 8962.233115,
+          "trend10y": 11851.724016,
+          "deviation10y": -0.24380342,
+          "score10y": 9.434,
+          "trendAll": 11851.724016,
+          "deviationAll": -0.24380342,
+          "scoreAll": 9.434
+        },
+        {
+          "date": "2017-08-31",
+          "value": 9416.822826,
+          "trend10y": 11896.597864,
+          "deviation10y": -0.20844405,
+          "score10y": 29.6296,
+          "trendAll": 11896.597864,
+          "deviationAll": -0.20844405,
+          "scoreAll": 29.6296
+        },
+        {
+          "date": "2017-09-29",
+          "value": 9657.014605,
+          "trend10y": 11949.324738,
+          "deviation10y": -0.19183596,
+          "score10y": 32.7273,
+          "trendAll": 11949.324738,
+          "deviationAll": -0.19183596,
+          "scoreAll": 32.7273
+        },
+        {
+          "date": "2017-10-31",
+          "value": 9947.104107,
+          "trend10y": 12011.669436,
+          "deviation10y": -0.17187997,
+          "score10y": 35.7143,
+          "trendAll": 12011.669436,
+          "deviationAll": -0.17187997,
+          "scoreAll": 35.7143
+        },
+        {
+          "date": "2017-11-30",
+          "value": 10238.851701,
+          "trend10y": 12083.251144,
+          "deviation10y": -0.15264099,
+          "score10y": 38.5965,
+          "trendAll": 12083.251144,
+          "deviationAll": -0.15264099,
+          "scoreAll": 38.5965
+        },
+        {
+          "date": "2017-12-29",
+          "value": 10217.576935,
+          "trend10y": 12150.530822,
+          "deviation10y": -0.1590839,
+          "score10y": 37.931,
+          "trendAll": 12150.530822,
+          "deviationAll": -0.1590839,
+          "scoreAll": 37.931
+        },
+        {
+          "date": "2018-01-31",
+          "value": 10742.735574,
+          "trend10y": 12236.364486,
+          "deviation10y": -0.12206476,
+          "score10y": 40.678,
+          "trendAll": 12236.364486,
+          "deviationAll": -0.12206476,
+          "scoreAll": 40.678
+        },
+        {
+          "date": "2018-02-28",
+          "value": 9902.965619,
+          "trend10y": 12283.906929,
+          "deviation10y": -0.19382606,
+          "score10y": 30.0,
+          "trendAll": 12283.906929,
+          "deviationAll": -0.19382606,
+          "scoreAll": 30.0
+        },
+        {
+          "date": "2018-03-30",
+          "value": 9957.633698,
+          "trend10y": 12331.237781,
+          "deviation10y": -0.19248709,
+          "score10y": 31.1475,
+          "trendAll": 12331.237781,
+          "deviationAll": -0.19248709,
+          "scoreAll": 31.1475
+        },
+        {
+          "date": "2018-04-27",
+          "value": 9789.027109,
+          "trend10y": 12369.3991,
+          "deviation10y": -0.20860932,
+          "score10y": 25.8065,
+          "trendAll": 12369.3991,
+          "deviationAll": -0.20860932,
+          "scoreAll": 25.8065
+        },
+        {
+          "date": "2018-05-31",
+          "value": 9830.455212,
+          "trend10y": 12407.169144,
+          "deviation10y": -0.20767944,
+          "score10y": 28.5714,
+          "trendAll": 12407.169144,
+          "deviationAll": -0.20767944,
+          "scoreAll": 28.5714
+        },
+        {
+          "date": "2018-06-29",
+          "value": 9129.089724,
+          "trend10y": 12415.302615,
+          "deviation10y": -0.26469052,
+          "score10y": 3.125,
+          "trendAll": 12415.302615,
+          "deviationAll": -0.26469052,
+          "scoreAll": 3.125
+        },
+        {
+          "date": "2018-07-31",
+          "value": 8843.637746,
+          "trend10y": 12411.341953,
+          "deviation10y": -0.28745515,
+          "score10y": 0.0,
+          "trendAll": 12411.341953,
+          "deviationAll": -0.28745515,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2018-08-31",
+          "value": 8502.798231,
+          "trend10y": 12393.683572,
+          "deviation10y": -0.31394099,
+          "score10y": 0.0,
+          "trendAll": 12393.683572,
+          "deviationAll": -0.31394099,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2018-09-28",
+          "value": 8151.428868,
+          "trend10y": 12362.526006,
+          "deviation10y": -0.34063404,
+          "score10y": 0.0,
+          "trendAll": 12362.526006,
+          "deviationAll": -0.34063404,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2018-10-31",
+          "value": 7621.140762,
+          "trend10y": 12311.674096,
+          "deviation10y": -0.38098258,
+          "score10y": 0.0,
+          "trendAll": 12311.674096,
+          "deviationAll": -0.38098258,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2018-11-30",
+          "value": 7621.055305,
+          "trend10y": 12261.885915,
+          "deviation10y": -0.37847609,
+          "score10y": 1.4493,
+          "trendAll": 12261.885915,
+          "deviationAll": -0.37847609,
+          "scoreAll": 1.4493
+        },
+        {
+          "date": "2018-12-28",
+          "value": 7489.808791,
+          "trend10y": 12208.248583,
+          "deviation10y": -0.38649604,
+          "score10y": 0.0,
+          "trendAll": 12208.248583,
+          "deviationAll": -0.38649604,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2019-01-31",
+          "value": 7219.504693,
+          "trend10y": 12145.807433,
+          "deviation10y": -0.40559697,
+          "score10y": 0.0,
+          "trendAll": 12145.807433,
+          "deviationAll": -0.40559697,
+          "scoreAll": 0.0
+        },
+        {
+          "date": "2019-02-28",
+          "value": 7965.025757,
+          "trend10y": 12112.042051,
+          "deviation10y": -0.34238787,
+          "score10y": 5.5556,
+          "trendAll": 12112.042051,
+          "deviationAll": -0.34238787,
+          "scoreAll": 5.5556
+        },
+        {
+          "date": "2019-03-29",
+          "value": 9132.373866,
+          "trend10y": 12121.061426,
+          "deviation10y": -0.24656979,
+          "score10y": 17.8082,
+          "trendAll": 12121.061426,
+          "deviationAll": -0.24656979,
+          "scoreAll": 17.8082
+        },
+        {
+          "date": "2019-04-30",
+          "value": 9524.9729,
+          "trend10y": 12143.351112,
+          "deviation10y": -0.21562238,
+          "score10y": 31.0811,
+          "trendAll": 12143.351112,
+          "deviationAll": -0.21562238,
+          "scoreAll": 31.0811
+        },
+        {
+          "date": "2019-05-31",
+          "value": 9148.123939,
+          "trend10y": 12151.028827,
+          "deviation10y": -0.24713174,
+          "score10y": 17.3333,
+          "trendAll": 12151.028827,
+          "deviationAll": -0.24713174,
+          "scoreAll": 17.3333
+        },
+        {
+          "date": "2019-06-28",
+          "value": 9019.626754,
+          "trend10y": 12153.433168,
+          "deviation10y": -0.25785359,
+          "score10y": 17.1053,
+          "trendAll": 12153.433168,
+          "deviationAll": -0.25785359,
+          "scoreAll": 17.1053
+        },
+        {
+          "date": "2019-07-31",
+          "value": 8974.839142,
+          "trend10y": 12153.702437,
+          "deviation10y": -0.26155514,
+          "score10y": 14.2857,
+          "trendAll": 12153.702437,
+          "deviationAll": -0.26155514,
+          "scoreAll": 14.2857
+        },
+        {
+          "date": "2019-08-30",
+          "value": 9134.782448,
+          "trend10y": 12159.016274,
+          "deviation10y": -0.24872356,
+          "score10y": 19.2308,
+          "trendAll": 12159.016274,
+          "deviationAll": -0.24872356,
+          "scoreAll": 19.2308
+        },
+        {
+          "date": "2019-09-30",
+          "value": 9372.786791,
+          "trend10y": 12171.865628,
+          "deviation10y": -0.22996301,
+          "score10y": 31.6456,
+          "trendAll": 12171.865628,
+          "deviationAll": -0.22996301,
+          "scoreAll": 31.6456
+        },
+        {
+          "date": "2019-10-31",
+          "value": 9532.480683,
+          "trend10y": 12189.301189,
+          "deviation10y": -0.21796332,
+          "score10y": 35.0,
+          "trendAll": 12189.301189,
+          "deviationAll": -0.21796332,
+          "scoreAll": 35.0
+        },
+        {
+          "date": "2019-11-29",
+          "value": 9519.978943,
+          "trend10y": 12205.341385,
+          "deviation10y": -0.22001535,
+          "score10y": 33.3333,
+          "trendAll": 12205.341385,
+          "deviationAll": -0.22001535,
+          "scoreAll": 33.3333
+        },
+        {
+          "date": "2019-12-31",
+          "value": 10055.044713,
+          "trend10y": 12238.371418,
+          "deviation10y": -0.1784001,
+          "score10y": 51.2195,
+          "trendAll": 12238.371418,
+          "deviationAll": -0.1784001,
+          "scoreAll": 51.2195
+        },
+        {
+          "date": "2020-01-23",
+          "value": 10269.367079,
+          "trend10y": 12277.11335,
+          "deviation10y": -0.1635357,
+          "score10y": 53.012,
+          "trendAll": 12277.11335,
+          "deviationAll": -0.1635357,
+          "scoreAll": 53.012
+        },
+        {
+          "date": "2020-02-28",
+          "value": 10879.026785,
+          "trend10y": 12334.373408,
+          "deviation10y": -0.11799113,
+          "score10y": 58.3333,
+          "trendAll": 12334.373408,
+          "deviationAll": -0.11799113,
+          "scoreAll": 58.3333
+        },
+        {
+          "date": "2020-03-31",
+          "value": 10474.44346,
+          "trend10y": 12376.356458,
+          "deviation10y": -0.15367309,
+          "score10y": 55.2941,
+          "trendAll": 12376.356458,
+          "deviationAll": -0.15367309,
+          "scoreAll": 55.2941
+        },
+        {
+          "date": "2020-04-30",
+          "value": 10216.277927,
+          "trend10y": 12412.217882,
+          "deviation10y": -0.17691761,
+          "score10y": 50.0,
+          "trendAll": 12408.365095,
+          "deviationAll": -0.17666205,
+          "scoreAll": 50.0
+        },
+        {
+          "date": "2020-05-29",
+          "value": 10519.12869,
+          "trend10y": 12453.877413,
+          "deviation10y": -0.15535312,
+          "score10y": 55.1724,
+          "trendAll": 12448.78761,
+          "deviationAll": -0.15500778,
+          "scoreAll": 55.1724
+        },
+        {
+          "date": "2020-06-30",
+          "value": 11313.741693,
+          "trend10y": 12517.314842,
+          "deviation10y": -0.09615266,
+          "score10y": 61.3636,
+          "trendAll": 12512.997917,
+          "deviationAll": -0.09584084,
+          "scoreAll": 61.3636
+        },
+        {
+          "date": "2020-07-31",
+          "value": 13720.110732,
+          "trend10y": 12651.750553,
+          "deviation10y": 0.08444366,
+          "score10y": 65.1685,
+          "trendAll": 12651.112767,
+          "deviationAll": 0.08449834,
+          "scoreAll": 65.1685
+        },
+        {
+          "date": "2020-08-31",
+          "value": 14256.309105,
+          "trend10y": 12804.401172,
+          "deviation10y": 0.11339132,
+          "score10y": 65.5556,
+          "trendAll": 12801.849534,
+          "deviationAll": 0.11361324,
+          "scoreAll": 65.5556
+        },
+        {
+          "date": "2020-09-30",
+          "value": 13887.466589,
+          "trend10y": 12936.376995,
+          "deviation10y": 0.07352055,
+          "score10y": 63.7363,
+          "trendAll": 12936.592317,
+          "deviationAll": 0.07350269,
+          "scoreAll": 63.7363
+        },
+        {
+          "date": "2020-10-30",
+          "value": 14148.762789,
+          "trend10y": 13064.4175,
+          "deviation10y": 0.0829999,
+          "score10y": 64.1304,
+          "trendAll": 13075.359083,
+          "deviationAll": 0.08209363,
+          "scoreAll": 64.1304
+        },
+        {
+          "date": "2020-11-30",
+          "value": 14571.825378,
+          "trend10y": 13214.896076,
+          "deviation10y": 0.1026818,
+          "score10y": 65.5914,
+          "trendAll": 13222.967521,
+          "deviationAll": 0.10200871,
+          "scoreAll": 65.5914
+        },
+        {
+          "date": "2020-12-31",
+          "value": 14820.240454,
+          "trend10y": 13361.002159,
+          "deviation10y": 0.10921623,
+          "score10y": 65.9574,
+          "trendAll": 13373.800596,
+          "deviationAll": 0.10815473,
+          "scoreAll": 65.9574
+        },
+        {
+          "date": "2021-01-29",
+          "value": 15402.405679,
+          "trend10y": 13520.689713,
+          "deviation10y": 0.13917308,
+          "score10y": 68.4211,
+          "trendAll": 13537.82175,
+          "deviationAll": 0.13773146,
+          "scoreAll": 68.4211
+        },
+        {
+          "date": "2021-02-26",
+          "value": 15303.800017,
+          "trend10y": 13671.217341,
+          "deviation10y": 0.11941751,
+          "score10y": 67.7083,
+          "trendAll": 13694.186687,
+          "deviationAll": 0.1175399,
+          "scoreAll": 67.7083
+        },
+        {
+          "date": "2021-03-31",
+          "value": 15097.215611,
+          "trend10y": 13809.191814,
+          "deviation10y": 0.09327293,
+          "score10y": 62.8866,
+          "trendAll": 13839.938678,
+          "deviationAll": 0.09084411,
+          "scoreAll": 62.8866
+        },
+        {
+          "date": "2021-04-30",
+          "value": 15025.551756,
+          "trend10y": 13925.141082,
+          "deviation10y": 0.07902331,
+          "score10y": 60.2041,
+          "trendAll": 13979.411758,
+          "deviationAll": 0.07483434,
+          "scoreAll": 60.2041
+        },
+        {
+          "date": "2021-05-31",
+          "value": 15695.88082,
+          "trend10y": 14086.120496,
+          "deviation10y": 0.11427989,
+          "score10y": 66.6667,
+          "trendAll": 14134.55438,
+          "deviationAll": 0.11046167,
+          "scoreAll": 65.6566
+        },
+        {
+          "date": "2021-06-30",
+          "value": 16281.559012,
+          "trend10y": 14245.889038,
+          "deviation10y": 0.14289526,
+          "score10y": 70.0,
+          "trendAll": 14302.388766,
+          "deviationAll": 0.1383804,
+          "scoreAll": 70.0
+        },
+        {
+          "date": "2021-07-30",
+          "value": 16475.38378,
+          "trend10y": 14387.367244,
+          "deviation10y": 0.14512847,
+          "score10y": 70.297,
+          "trendAll": 14471.183116,
+          "deviationAll": 0.13849598,
+          "scoreAll": 70.297
+        },
+        {
+          "date": "2021-08-31",
+          "value": 17066.764857,
+          "trend10y": 14579.080582,
+          "deviation10y": 0.17063382,
+          "score10y": 70.5882,
+          "trendAll": 14652.303141,
+          "deviationAll": 0.16478377,
+          "scoreAll": 70.5882
+        },
+        {
+          "date": "2021-09-30",
+          "value": 16853.41198,
+          "trend10y": 14739.012659,
+          "deviation10y": 0.14345597,
+          "score10y": 68.932,
+          "trendAll": 14822.441199,
+          "deviationAll": 0.13701999,
+          "scoreAll": 66.9903
+        },
+        {
+          "date": "2021-10-29",
+          "value": 16968.19179,
+          "trend10y": 14895.871904,
+          "deviation10y": 0.13912042,
+          "score10y": 66.3462,
+          "trendAll": 14991.220192,
+          "deviationAll": 0.1318753,
+          "scoreAll": 66.3462
+        },
+        {
+          "date": "2021-11-30",
+          "value": 17239.532937,
+          "trend10y": 15054.776995,
+          "deviation10y": 0.14512045,
+          "score10y": 69.5238,
+          "trendAll": 15163.075495,
+          "deviationAll": 0.13694171,
+          "scoreAll": 66.6667
+        },
+        {
+          "date": "2021-12-31",
+          "value": 17120.509792,
+          "trend10y": 15176.462571,
+          "deviation10y": 0.1280962,
+          "score10y": 65.0943,
+          "trendAll": 15327.027504,
+          "deviationAll": 0.11701436,
+          "scoreAll": 64.1509
+        },
+        {
+          "date": "2022-01-28",
+          "value": 16202.847463,
+          "trend10y": 15315.719496,
+          "deviation10y": 0.05792271,
+          "score10y": 53.271,
+          "trendAll": 15461.213914,
+          "deviationAll": 0.04796736,
+          "scoreAll": 53.271
+        },
+        {
+          "date": "2022-02-28",
+          "value": 16311.15585,
+          "trend10y": 15424.515123,
+          "deviation10y": 0.05748257,
+          "score10y": 52.7778,
+          "trendAll": 15594.759964,
+          "deviationAll": 0.04593824,
+          "scoreAll": 52.7778
+        },
+        {
+          "date": "2022-03-31",
+          "value": 15806.913577,
+          "trend10y": 15477.522878,
+          "deviation10y": 0.02128187,
+          "score10y": 51.3761,
+          "trendAll": 15710.960295,
+          "deviationAll": 0.00610741,
+          "scoreAll": 51.3761
+        },
+        {
+          "date": "2022-04-29",
+          "value": 14337.66874,
+          "trend10y": 15507.918326,
+          "deviation10y": -0.07546142,
+          "score10y": 50.0,
+          "trendAll": 15784.175948,
+          "deviationAll": -0.09164287,
+          "scoreAll": 50.0
+        },
+        {
+          "date": "2022-05-31",
+          "value": 14445.644537,
+          "trend10y": 15576.10489,
+          "deviation10y": -0.07257658,
+          "score10y": 50.4505,
+          "trendAll": 15858.194893,
+          "deviationAll": -0.08907384,
+          "scoreAll": 50.4505
+        },
+        {
+          "date": "2022-06-30",
+          "value": 15097.693547,
+          "trend10y": 15583.557096,
+          "deviation10y": -0.03117796,
+          "score10y": 50.8929,
+          "trendAll": 15947.550888,
+          "deviationAll": -0.05329077,
+          "scoreAll": 50.8929
+        },
+        {
+          "date": "2022-07-29",
+          "value": 15277.341619,
+          "trend10y": 15673.813766,
+          "deviation10y": -0.02529519,
+          "score10y": 51.3274,
+          "trendAll": 16039.230543,
+          "deviationAll": -0.04750159,
+          "scoreAll": 51.3274
+        },
+        {
+          "date": "2022-08-31",
+          "value": 15106.463166,
+          "trend10y": 15711.921682,
+          "deviation10y": -0.03853498,
+          "score10y": 50.0,
+          "trendAll": 16123.910924,
+          "deviationAll": -0.0631018,
+          "scoreAll": 50.0
+        },
+        {
+          "date": "2022-09-30",
+          "value": 14435.629614,
+          "trend10y": 15672.980376,
+          "deviation10y": -0.07894802,
+          "score10y": 47.8261,
+          "trendAll": 16188.686536,
+          "deviationAll": -0.10828902,
+          "scoreAll": 46.9565
+        },
+        {
+          "date": "2022-10-31",
+          "value": 14428.170415,
+          "trend10y": 15728.239795,
+          "deviation10y": -0.08265829,
+          "score10y": 47.4138,
+          "trendAll": 16251.429106,
+          "deviationAll": -0.11219067,
+          "scoreAll": 46.5517
+        },
+        {
+          "date": "2022-11-30",
+          "value": 14643.571688,
+          "trend10y": 15736.230849,
+          "deviation10y": -0.06943589,
+          "score10y": 50.4274,
+          "trendAll": 16317.969117,
+          "deviationAll": -0.10261065,
+          "scoreAll": 47.8632
+        },
+        {
+          "date": "2022-12-30",
+          "value": 14445.106576,
+          "trend10y": 15732.008793,
+          "deviation10y": -0.08180152,
+          "score10y": 47.4576,
+          "trendAll": 16377.552197,
+          "deviationAll": -0.11799356,
+          "scoreAll": 44.0678
+        },
+        {
+          "date": "2023-01-31",
+          "value": 14450.644255,
+          "trend10y": 15724.2099,
+          "deviation10y": -0.08099394,
+          "score10y": 47.8992,
+          "trendAll": 16435.594129,
+          "deviationAll": -0.12077141,
+          "scoreAll": 43.6975
+        },
+        {
+          "date": "2023-02-28",
+          "value": 14880.089928,
+          "trend10y": 15729.565606,
+          "deviation10y": -0.05400503,
+          "score10y": 51.6667,
+          "trendAll": 16502.906159,
+          "deviationAll": -0.09833518,
+          "scoreAll": 49.1667
+        },
+        {
+          "date": "2023-03-31",
+          "value": 15128.724588,
+          "trend10y": 15684.298384,
+          "deviation10y": -0.03542229,
+          "score10y": 53.7815,
+          "trendAll": 16574.663175,
+          "deviationAll": -0.08723789,
+          "scoreAll": 52.0661
+        },
+        {
+          "date": "2023-04-28",
+          "value": 15137.56031,
+          "trend10y": 15693.331465,
+          "deviation10y": -0.03541448,
+          "score10y": 54.6218,
+          "trendAll": 16644.727162,
+          "deviationAll": -0.09054921,
+          "scoreAll": 50.8197
+        },
+        {
+          "date": "2023-05-31",
+          "value": 15186.868559,
+          "trend10y": 15760.171868,
+          "deviation10y": -0.03637672,
+          "score10y": 53.3333,
+          "trendAll": 16714.155398,
+          "deviationAll": -0.09137685,
+          "scoreAll": 50.4065
+        },
+        {
+          "date": "2023-06-30",
+          "value": 14952.900613,
+          "trend10y": 15705.088527,
+          "deviation10y": -0.04789454,
+          "score10y": 52.9412,
+          "trendAll": 16775.950819,
+          "deviationAll": -0.10867045,
+          "scoreAll": 45.9677
+        },
+        {
+          "date": "2023-07-31",
+          "value": 14860.711361,
+          "trend10y": 15757.594185,
+          "deviation10y": -0.0569175,
+          "score10y": 51.6667,
+          "trendAll": 16833.816163,
+          "deviationAll": -0.11721078,
+          "scoreAll": 44.0
+        },
+        {
+          "date": "2023-08-31",
+          "value": 14771.135839,
+          "trend10y": 15685.790248,
+          "deviation10y": -0.05831102,
+          "score10y": 52.1008,
+          "trendAll": 16887.92505,
+          "deviationAll": -0.12534336,
+          "scoreAll": 40.4762
+        },
+        {
+          "date": "2023-09-28",
+          "value": 15094.322801,
+          "trend10y": 15742.871511,
+          "deviation10y": -0.04119634,
+          "score10y": 55.0,
+          "trendAll": 16948.418315,
+          "deviationAll": -0.10939637,
+          "scoreAll": 46.4567
+        },
+        {
+          "date": "2023-10-31",
+          "value": 15491.449335,
+          "trend10y": 15753.407112,
+          "deviation10y": -0.01662864,
+          "score10y": 60.8333,
+          "trendAll": 17016.910469,
+          "deviationAll": -0.08964384,
+          "scoreAll": 53.125
+        },
+        {
+          "date": "2023-11-30",
+          "value": 15915.842657,
+          "trend10y": 15719.807449,
+          "deviation10y": 0.01247059,
+          "score10y": 63.0252,
+          "trendAll": 17093.841179,
+          "deviationAll": -0.06891362,
+          "scoreAll": 55.0388
+        },
+        {
+          "date": "2023-12-29",
+          "value": 15781.543224,
+          "trend10y": 15793.712151,
+          "deviation10y": -0.00077049,
+          "score10y": 62.5,
+          "trendAll": 17165.642737,
+          "deviationAll": -0.08063197,
+          "scoreAll": 54.6154
+        },
+        {
+          "date": "2024-01-31",
+          "value": 14994.23529,
+          "trend10y": 15722.489873,
+          "deviation10y": -0.04631929,
+          "score10y": 55.4622,
+          "trendAll": 17216.951883,
+          "deviationAll": -0.12910047,
+          "scoreAll": 38.9313
+        },
+        {
+          "date": "2024-02-29",
+          "value": 14397.370759,
+          "trend10y": 15747.921553,
+          "deviation10y": -0.08576057,
+          "score10y": 45.8333,
+          "trendAll": 17252.808726,
+          "deviationAll": -0.16550569,
+          "scoreAll": 34.0909
+        },
+        {
+          "date": "2024-03-29",
+          "value": 14952.694247,
+          "trend10y": 15732.964634,
+          "deviation10y": -0.04959462,
+          "score10y": 55.0,
+          "trendAll": 17300.653373,
+          "deviationAll": -0.13571506,
+          "scoreAll": 39.0977
+        },
+        {
+          "date": "2024-04-30",
+          "value": 14728.554483,
+          "trend10y": 15707.648765,
+          "deviation10y": -0.06233233,
+          "score10y": 52.5,
+          "trendAll": 17341.992987,
+          "deviationAll": -0.15070001,
+          "scoreAll": 38.806
+        },
+        {
+          "date": "2024-05-31",
+          "value": 14871.885665,
+          "trend10y": 15616.35584,
+          "deviation10y": -0.04767246,
+          "score10y": 57.9832,
+          "trendAll": 17385.519849,
+          "deviationAll": -0.14458205,
+          "scoreAll": 39.2593
+        },
+        {
+          "date": "2024-06-28",
+          "value": 14482.804587,
+          "trend10y": 15640.445802,
+          "deviation10y": -0.07401587,
+          "score10y": 50.8333,
+          "trendAll": 17418.904343,
+          "deviationAll": -0.16855823,
+          "scoreAll": 33.0882
+        },
+        {
+          "date": "2024-07-31",
+          "value": 14126.70601,
+          "trend10y": 15584.131283,
+          "deviation10y": -0.09351983,
+          "score10y": 45.8333,
+          "trendAll": 17443.166004,
+          "deviationAll": -0.19012947,
+          "scoreAll": 29.927
+        },
+        {
+          "date": "2024-08-30",
+          "value": 13804.256743,
+          "trend10y": 15463.211585,
+          "deviation10y": -0.10728398,
+          "score10y": 45.3782,
+          "trendAll": 17459.307787,
+          "deviationAll": -0.20934685,
+          "scoreAll": 24.6377
+        },
+        {
+          "date": "2024-09-30",
+          "value": 14295.018185,
+          "trend10y": 15479.78163,
+          "deviation10y": -0.07653619,
+          "score10y": 51.6667,
+          "trendAll": 17485.968219,
+          "deviationAll": -0.18248632,
+          "scoreAll": 30.9353
+        },
+        {
+          "date": "2024-10-31",
+          "value": 16959.87254,
+          "trend10y": 15538.072293,
+          "deviation10y": 0.09150429,
+          "score10y": 79.1667,
+          "trendAll": 17571.874614,
+          "deviationAll": -0.0348285,
+          "scoreAll": 60.7143
+        },
+        {
+          "date": "2024-11-29",
+          "value": 18300.022263,
+          "trend10y": 15637.9463,
+          "deviation10y": 0.17023181,
+          "score10y": 92.437,
+          "trendAll": 17685.847784,
+          "deviationAll": 0.03472689,
+          "scoreAll": 62.4113
+        },
+        {
+          "date": "2024-12-31",
+          "value": 18502.958426,
+          "trend10y": 15785.210703,
+          "deviation10y": 0.17217051,
+          "score10y": 93.3333,
+          "trendAll": 17801.841921,
+          "deviationAll": 0.03938449,
+          "scoreAll": 62.6761
+        },
+        {
+          "date": "2025-01-27",
+          "value": 17609.486574,
+          "trend10y": 15919.255349,
+          "deviation10y": 0.10617527,
+          "score10y": 81.6667,
+          "trendAll": 17895.509662,
+          "deviationAll": -0.01598295,
+          "scoreAll": 60.1399
+        },
+        {
+          "date": "2025-02-28",
+          "value": 18826.431585,
+          "trend10y": 16151.524198,
+          "deviation10y": 0.16561331,
+          "score10y": 93.2773,
+          "trendAll": 18013.914697,
+          "deviationAll": 0.04510496,
+          "scoreAll": 63.1944
+        },
+        {
+          "date": "2025-03-31",
+          "value": 19020.806111,
+          "trend10y": 16304.29955,
+          "deviation10y": 0.1666129,
+          "score10y": 93.3333,
+          "trendAll": 18134.034108,
+          "deviationAll": 0.04890098,
+          "scoreAll": 65.5172
+        },
+        {
+          "date": "2025-04-30",
+          "value": 17706.55046,
+          "trend10y": 16509.807628,
+          "deviation10y": 0.07248678,
+          "score10y": 75.8333,
+          "trendAll": 18222.940443,
+          "deviationAll": -0.02833736,
+          "scoreAll": 58.9041
+        },
+        {
+          "date": "2025-05-30",
+          "value": 17838.411101,
+          "trend10y": 16980.748309,
+          "deviation10y": 0.05050795,
+          "score10y": 73.9496,
+          "trendAll": 18312.747344,
+          "deviationAll": -0.02590197,
+          "scoreAll": 59.1837
+        },
+        {
+          "date": "2025-06-30",
+          "value": 18323.35394,
+          "trend10y": 17097.06528,
+          "deviation10y": 0.0717251,
+          "score10y": 76.6667,
+          "trendAll": 18411.046639,
+          "deviationAll": -0.00476305,
+          "scoreAll": 60.8108
+        },
+        {
+          "date": "2025-07-31",
+          "value": 19646.982114,
+          "trend10y": 17458.300777,
+          "deviation10y": 0.12536623,
+          "score10y": 89.1667,
+          "trendAll": 18535.620776,
+          "deviationAll": 0.05995814,
+          "scoreAll": 66.443
+        },
+        {
+          "date": "2025-08-29",
+          "value": 22381.005145,
+          "trend10y": 17791.899606,
+          "deviation10y": 0.2579323,
+          "score10y": 100.0,
+          "trendAll": 18715.925861,
+          "deviationAll": 0.19582677,
+          "scoreAll": 80.0
+        },
+        {
+          "date": "2025-09-30",
+          "value": 23709.721183,
+          "trend10y": 18119.022836,
+          "deviation10y": 0.30855408,
+          "score10y": 100.0,
+          "trendAll": 18920.808393,
+          "deviationAll": 0.25310297,
+          "scoreAll": 80.1325
+        },
+        {
+          "date": "2025-10-31",
+          "value": 24609.89123,
+          "trend10y": 18495.004269,
+          "deviation10y": 0.33062371,
+          "score10y": 100.0,
+          "trendAll": 19140.636423,
+          "deviationAll": 0.28574049,
+          "scoreAll": 81.5789
+        },
+        {
+          "date": "2025-11-28",
+          "value": 24489.73139,
+          "trend10y": 18781.745852,
+          "deviation10y": 0.30391134,
+          "score10y": 98.3333,
+          "trendAll": 19353.630359,
+          "deviationAll": 0.26538179,
+          "scoreAll": 80.3922
+        },
+        {
+          "date": "2025-12-31",
+          "value": 25161.883481,
+          "trend10y": 19161.538213,
+          "deviation10y": 0.31314528,
+          "score10y": 99.1667,
+          "trendAll": 19576.497926,
+          "deviationAll": 0.28531076,
+          "scoreAll": 81.1688
+        },
+        {
+          "date": "2026-01-30",
+          "value": 26898.759451,
+          "trend10y": 19625.770323,
+          "deviation10y": 0.37058363,
+          "score10y": 100.0,
+          "trendAll": 19831.129378,
+          "deviationAll": 0.3563907,
+          "scoreAll": 83.871
+        },
+        {
+          "date": "2026-02-27",
+          "value": 26432.552229,
+          "trend10y": 19951.471867,
+          "deviation10y": 0.32484222,
+          "score10y": 98.3333,
+          "trendAll": 20071.24153,
+          "deviationAll": 0.31693658,
+          "scoreAll": 82.0513
+        },
+        {
+          "date": "2026-03-31",
+          "value": 25823.380309,
+          "trend10y": 20277.664745,
+          "deviation10y": 0.27348887,
+          "score10y": 95.0,
+          "trendAll": 20294.227831,
+          "deviationAll": 0.27244951,
+          "scoreAll": 78.9809
+        },
+        {
+          "date": "2026-04-30",
+          "value": 26871.502974,
+          "trend10y": 20666.926756,
+          "deviation10y": 0.30021765,
+          "score10y": 94.958,
+          "trendAll": 20534.388698,
+          "deviationAll": 0.30860983,
+          "scoreAll": 81.6456
+        },
+        {
+          "date": "2026-05-29",
+          "value": 28821.536742,
+          "trend10y": 21046.347748,
+          "deviation10y": 0.36943175,
+          "score10y": 99.1667,
+          "trendAll": 20809.687068,
+          "deviationAll": 0.38500577,
+          "scoreAll": 84.2767
+        },
+        {
+          "date": "2026-06-30",
+          "value": 29877.880119,
+          "trend10y": 21478.357655,
+          "deviation10y": 0.39106912,
+          "score10y": 100.0,
+          "trendAll": 21101.218757,
+          "deviationAll": 0.41593149,
+          "scoreAll": 84.375
+        },
+        {
+          "date": "2026-07-31",
+          "value": 25809.690873,
+          "trend10y": 21807.770831,
+          "deviation10y": 0.1835089,
+          "score10y": 90.7563,
+          "trendAll": 21305.348832,
+          "deviationAll": 0.21141837,
+          "scoreAll": 75.1553
+        },
+        {
+          "date": "2026-08-31",
+          "value": 26271.197311,
+          "trend10y": 22077.211198,
+          "deviation10y": 0.18996902,
+          "score10y": 90.8333,
+          "trendAll": 21514.867872,
+          "deviationAll": 0.22107175,
+          "scoreAll": 75.3086
+        },
+        {
+          "date": "2026-09-30",
+          "value": 25324.190405,
+          "trend10y": 22349.577015,
+          "deviation10y": 0.13309484,
+          "score10y": 80.0,
+          "trendAll": 21701.553522,
+          "deviationAll": 0.16692984,
+          "scoreAll": 73.6196
+        },
+        {
+          "date": "2026-10-30",
+          "value": 23078.118984,
+          "trend10y": 22536.837169,
+          "deviation10y": 0.02401765,
+          "score10y": 63.3333,
+          "trendAll": 21840.12736,
+          "deviationAll": 0.05668427,
+          "scoreAll": 60.3659
+        },
+        {
+          "date": "2026-11-30",
+          "value": 21640.952572,
+          "trend10y": 22677.774425,
+          "deviation10y": -0.04571974,
+          "score10y": 53.3333,
+          "trendAll": 21947.63702,
+          "deviationAll": -0.01397346,
+          "scoreAll": 53.9394
+        }
+      ],
+      "stats": {
+        "median": null,
+        "danger": null,
+        "opportunity": null,
+        "mean": null,
+        "std": null,
+        "plus1Std": null,
+        "minus1Std": null,
+        "zScore": null
+      },
+      "chartStats": {
+        "median": null,
+        "danger": null,
+        "opportunity": null
+      },
+      "peakDate": "2026-06-30",
+      "peakValue": 29877.880119
     }
   ]
 }

@@ -17,18 +17,36 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from greed_history import (
+    completed_month_cutoff,
+    greed_windows,
+    normalize_greed_csv,
+    validate_greed_csv,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = Path(
     "/Users/alex/Library/Application Support/kimi-desktop/daimon-share/daimon/"
     "runtime/kimi-code/home/plugins/managed/wind-allskill/scripts/wind-allskill_tool.py"
 )
-FILENAME_RE = re.compile(r"^(?P<id>[a-z0-9]+)_(?P<start>\d{4}-\d{2}-\d{2})_(?P<end>\d{4}-\d{2}-\d{2})\.csv$")
+FILENAME_RE = re.compile(r"^(?P<id>[a-z0-9_]+)_(?P<start>\d{4}-\d{2}-\d{2})_(?P<end>\d{4}-\d{2}-\d{2})\.csv$")
 INDICES = {
     "csi300": {"code": "000300.SH", "name": "沪深300", "start": "2005-04-08", "metric": "PE", "market": "CN"},
     "sp500": {"code": "SPX.GI", "name": "标普500", "start": "1996-06-20", "metric": "PE", "market": "US"},
     "ndx100": {"code": "NDX.GI", "name": "纳斯达克100", "start": "2011-04-01", "metric": "PE", "market": "US"},
     "baijiu": {"code": "399997.SZ", "name": "中证白酒", "start": "2015-01-21", "metric": "PB", "market": "CN"},
     "divlow": {"code": "H30269.CSI", "name": "红利低波", "start": "2013-12-19", "metric": "DY", "market": "CN"},
+    "a_greed": {
+        "code": "M0061606,M0061610",
+        "displayCode": "沪深合计",
+        "name": "大A贪婪指数",
+        "start": "2010-03-31",
+        "metric": "GREED",
+        "market": "CN",
+        "kind": "greed",
+        "frequency": "M",
+        "unit": "亿元",
+    },
 }
 HEADER_METRIC_ALIASES = {
     "PE": ("PE", "市盈率"),
@@ -169,12 +187,13 @@ def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.da
 
 def existing_coverage(index_id: str):
     coverage = []
+    is_greed = INDICES[index_id].get("kind") == "greed"
     for path in sorted((ROOT / "data" / "raw" / index_id).glob("*.csv")):
         match = FILENAME_RE.match(path.name)
         if not match or match.group("id") != index_id:
             continue
         try:
-            validate_csv(path)
+            validate_greed_csv(path) if is_greed else validate_csv(path)
         except Exception as exc:
             print(f"[ignore] {exc}", flush=True)
             continue
@@ -189,12 +208,23 @@ def existing_coverage(index_id: str):
 
 def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path):
     output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
-    metric_question = "PE(TTM)" if config["metric"] == "PE" else "股息率" if config["metric"] == "DY" else config["metric"]
-    question = (
-        f"{config['code']} {config['name']} {start}至{end}每个交易日的{metric_question}和指数收盘点位，"
-        "按日期升序返回"
-    )
-    params = {"question": question, "file_path": str(output)}
+    is_greed = config.get("kind") == "greed"
+    if is_greed:
+        api_name = "wind_query_economic_indicator_data"
+        params = {
+            "question": config["code"],
+            "begin_date": start.isoformat(),
+            "end_date": end.isoformat(),
+            "file_path": str(output),
+        }
+    else:
+        api_name = "wind_get_index_fundamentals"
+        metric_question = "PE(TTM)" if config["metric"] == "PE" else "股息率" if config["metric"] == "DY" else config["metric"]
+        question = (
+            f"{config['code']} {config['name']} {start}至{end}每个交易日的{metric_question}和指数收盘点位，"
+            "按日期升序返回"
+        )
+        params = {"question": question, "file_path": str(output)}
     command = [
         sys.executable,
         str(TOOL),
@@ -202,7 +232,7 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
         "--data-source",
         "wind",
         "--api-name",
-        "wind_get_index_fundamentals",
+        api_name,
         "--params-json",
         json.dumps(params, ensure_ascii=False),
     ]
@@ -224,8 +254,12 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
         message = result.stderr or result.stdout
         if result.returncode == 0:
             try:
-                normalize_raw_headers(output, config["metric"])
-                validate_csv(output)
+                if is_greed:
+                    normalize_greed_csv(output)
+                    validate_greed_csv(output)
+                else:
+                    normalize_raw_headers(output, config["metric"])
+                    validate_csv(output)
             except Exception:
                 output.unlink(missing_ok=True)
                 raise
@@ -245,7 +279,7 @@ def main():
     parser.add_argument("--indices", nargs="+", choices=list(INDICES), default=list(INDICES))
     parser.add_argument("--sleep", type=float, default=2.0, help="每次成功调用后的额外间隔秒数")
     parser.add_argument("--recent-years", type=int, default=None, help="仅补齐最近N年，默认不限制")
-    parser.add_argument("--reverse", action="store_true", help="按季度从最近向最早执行")
+    parser.add_argument("--reverse", action="store_true", help="按窗口从最近向最早执行")
     parser.add_argument("--refresh-days", type=int, default=0, help="最近N天强制重取以覆盖盘中值，默认0")
     args = parser.parse_args()
     end_date = day(args.end_date)
@@ -256,6 +290,9 @@ def main():
     for index_id in args.indices:
         config = INDICES[index_id]
         index_end = min(end_date, latest_eligible_date(index_id))
+        is_greed = config.get("kind") == "greed"
+        if is_greed:
+            index_end = completed_month_cutoff(index_end)
         start_date = day(config["start"])
         if args.recent_years:
             try:
@@ -271,7 +308,7 @@ def main():
                 for start, end in coverage
                 if start <= refresh_start and start <= min(end, refresh_start)
             ]
-        windows = list(quarter_windows(start_date, index_end))
+        windows = list(greed_windows(start_date, index_end) if is_greed else quarter_windows(start_date, index_end))
         if args.reverse:
             windows.reverse()
         for qstart, qend in windows:

@@ -106,6 +106,25 @@ class MessageTests(unittest.TestCase):
         snapshot["indices"][0]["stale"] = True
         self.assertIn("当前包含过期或不完整数据", notify.build_message(snapshot))
 
+    def test_greed_card_is_not_mislabeled_as_valuation(self):
+        snapshot = self.snapshot()
+        snapshot["indices"].append({
+            "id": "a_greed",
+            "name": "大A贪婪指数",
+            "kind": "greed",
+            "metric": "GREED",
+            "value": 21640.95,
+            "percentile10y": 53.3,
+            "asOf": "2026-11-30",
+            "stale": False,
+            "series": [],
+        })
+        message = notify.build_message(snapshot)
+        self.assertNotIn("大A贪婪指数", message)
+        self.assertNotIn("GREED", message)
+        snapshot["indices"][-1]["stale"] = True
+        self.assertIn("当前包含过期或不完整数据", notify.build_message(snapshot))
+
 
 if __name__ == "__main__":
     unittest.main()

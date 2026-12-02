@@ -4,15 +4,23 @@ Project repository for stock index valuation.
 
 ## Status
 
-The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current indices are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）、中证白酒（PB）and 红利低波（DY）. A scheduled task updates the dashboard at 08:30 Asia/Shanghai from Tuesday through Saturday and sends a deterministic Telegram summary with current valuation zones and cross-zone changes.
+The Canvas Widget **全球指数估值分位看板** uses a fixed three-column card grid. Current cards are 沪深300（PE）、标普500（PE）、纳斯达克100（PE）、中证白酒（PB）、红利低波（DY）and **大A贪婪指数**（沪深月末融资余额）. A scheduled task updates the dashboard at 08:30 Asia/Shanghai from Tuesday through Saturday and sends a deterministic Telegram summary with current valuation zones and cross-zone changes; the non-valuation greed card is excluded from valuation wording but included in stale-status checks.
 
-Full available history is complete for all five indices. 中证白酒 has 2,882 valid PB observations from 2015-01-21 through 2026-12-01. 红利低波（H30269.CSI）has 3,148 valid DY observations from 2013-12-19 through 2026-12-01 and passes the >7-year gate. DY uses inverse valuation semantics: 20% is 危险值 and 80% is 机会值. Visual semantics remain uniform: 高估值区间 is always at the top and 低估值区间 at the bottom. For DY, only the metric-to-y-axis mapping is inverted, so low yield appears above and high yield below; zone labels and colors are not reversed. Values carry a `%` suffix. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and subsequent cards follow the same rule without changing to four or five columns.
+Full available history is complete for all five valuation indices. 中证白酒 has 2,882 valid PB observations from 2015-01-21 through 2026-12-01. 红利低波（H30269.CSI）has 3,148 valid DY observations from 2013-12-19 through 2026-12-01 and passes the >7-year gate. DY uses inverse valuation semantics: 20% is 危险值 and 80% is 机会值. Visual semantics remain uniform: 高估值区间 is always at the top and 低估值区间 at the bottom. For DY, only the metric-to-y-axis mapping is inverted, so low yield appears above and high yield below; zone labels and colors are not reversed. Values carry a `%` suffix. Cards are inserted row by row: the fourth card appears under 沪深300, the fifth under 标普500, and the sixth under 纳斯达克100 without changing to four or five columns.
 
-The dashboard defaults to **近10年** for current decisions and offers a manual **近10年／上市以来** switch. 上市以来 uses all valid downloaded observations, whose start may be later than the index base date when the metric was unavailable. Switching windows synchronously updates card percentiles, progress bars and colors, chart series, reference lines, valuation zones, titles, and empty-state readouts.
+The dashboard defaults to **近10年** for current decisions and offers a manual **近10年／上市以来** switch; the greed card labels the latter **全历史** because it is not an index listing history. Full history uses all valid downloaded observations, whose start may be later than the index base date when the metric was unavailable. Switching windows synchronously updates card percentiles/scores, progress bars and colors, chart series, reference lines where applicable, titles, and empty-state readouts.
 
-Card progress-bar length equals `clamp(percentileForWindow, 0, 100)%`, not index size or risk. For PE/PB/PS, colors are red ≥80% 高估值, yellow 50–80% 合理偏高, blue 20–50% 合理偏低, and green <20% 低估值. DY maps the same valuation meanings in reverse numeric order: green ≥80%, blue 50–80%, yellow 20–50%, and red <20%.
+Card progress-bar length equals `clamp(percentileForWindow, 0, 100)%`, not index size or risk. For PE/PB/PS, colors are red ≥80% 高估值, yellow 50–80% 合理偏高, blue 20–50% 合理偏低, and green <20% 低估值. DY maps the same valuation meanings in reverse numeric order: green ≥80%, blue 50–80%, yellow 20–50%, and red <20%. GREED uses the same numeric color order as PE, but its meaning is high/low leverage sentiment rather than valuation.
 
-The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Every fresh download or provisional-session replacement normalizes only the raw CSV header before validation, preserving the data rows and the parser anchors for date, metric, and close. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
+The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by card in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/` for valuation cards, while the greed card writes monthly `date,value` observations in 亿元. Every fresh valuation download or provisional-session replacement normalizes only the raw CSV header before validation, preserving the data rows and the parser anchors for date, metric, and close. Each card declares its `metric` and `kind`, so PB/PS/DY are never mislabeled as PE and GREED never enters valuation-statistic calculations. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
+
+## 大A贪婪指数 methodology
+
+The sixth card is a descriptive leverage-sentiment proxy, not a comprehensive sentiment model or a return forecast. Its raw observation is the sum of Shanghai and Shenzhen financing balances on the last common trading day of each completed calendar month, converted from 万元 to 亿元. The current incomplete month is always excluded. Verified history begins on 2010-03-31 and exceeds the >7-year gate.
+
+For each historical month `t`, the model uses only observations available through that month. **近10年** fits an ordinary least-squares linear trend to at most the latest 120 monthly balances; **全历史** uses an expanding window from the first valid month. Both require at least 36 training months. If `B` is the balance and `T` is its point-in-time fitted trend, relative deviation is `D = B / T - 1`. The 0–100 score is the average-rank historical percentile of the current deviation within the selected window, using only deviations that were themselves calculated without future observations; at least 36 valid deviations are required. Consequently, historical scores do not change when later observations arrive, while the rolling-window model can change its current reading as the window moves.
+
+The card shows the score, month-end balance, current trend deviation, and observation date. Its chart shows month-end balance and the dynamic one-sided trend on one 亿元 axis, marks the selected window's month-end peak with its month, and exposes balance, trend, deviation, and score on hover. It does not use valuation zones, two-point support lines, or R² as evidence of predictive power. High scores indicate elevated leverage positioning relative to the selected historical norm; they are not probabilities of a decline or mean reversion. Raw-balance growth can also reflect market-capacity, eligible-security, and rule changes, so this proxy should eventually be cross-checked against a consistently scoped financing-balance/free-float-market-cap ratio.
 
 ## Adding indices
 
@@ -49,35 +57,37 @@ To rebuild from existing CSV files without any network request:
 python3 scripts/build_dashboard.py
 ```
 
-To complete every index history in backward five-year batches through the fixed end date:
+To complete every card history in backward batches through the fixed end date:
 
 ```bash
 python3 scripts/bootstrap_full_history.py
 ```
 
-For a single unbounded resumable bootstrap, use `python3 scripts/bootstrap_history.py --end-date 2026-12-01`.
+For a single unbounded resumable bootstrap, use `python3 scripts/bootstrap_history.py --end-date 2026-12-01`. Valuation downloads retain quarterly windows; two-market daily financing-balance downloads use windows of at most four years to avoid row truncation. Only missing ranges are requested, and the greed build cutoff is the end of the previous calendar month.
 
-Only completed market sessions appear in the dashboard. Reference update times are **15:47 Asia/Shanghai for A-share indices** and **06:47 Asia/Shanghai for US indices**. A-share indices admit the current date after 15:47. US indices use the latest completed session after 17:00 America/New_York; the 06:47 Shanghai run therefore normally uses the prior US trading day's close. On weekends and holidays, all indices retain the latest actual completed session: Saturday 06:47 uses Friday's close when Friday was a trading day, while Sunday and Monday continue to show that same session rather than a weekend date. The same cutoff applies to summary values, chart series, percentiles, and statistics.
+Only completed market sessions appear in the dashboard. Reference update times are **15:47 Asia/Shanghai for A-share indices** and **06:47 Asia/Shanghai for US indices**. A-share indices admit the current date after 15:47. US indices use the latest completed session after 17:00 America/New_York; the 06:47 Shanghai run therefore normally uses the prior US trading day's close. On weekends and holidays, all indices retain the latest actual completed session: Saturday 06:47 uses Friday's close when Friday was a trading day, while Sunday and Monday continue to show that same session rather than a weekend date. The same cutoff applies to summary values, chart series, percentiles, and statistics. The greed card never admits a partial current month as a month-end observation.
 
-The visible chart uses all downloaded history and expands automatically as new dates arrive. Its 20th/50th/80th percentile reference lines are recalculated from all visible observations of the selected metric after every build. Missing intervals longer than 14 days remain visual gaps rather than interpolated lines. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th metric percentiles; standard deviation is population standard deviation.
+The visible chart uses downloaded history and expands automatically as new dates arrive. For valuation cards, the 20th/50th/80th percentile reference lines are recalculated from all visible observations after every build, and missing intervals longer than 14 days remain visual gaps. The four labeled zones are 高估值区间、合理偏高、合理偏低、低估值区间. Summary statistics retain the trailing 10-year definition and are calculated only when that window is covered. Danger and opportunity values are the 80th and 20th metric percentiles; standard deviation is population standard deviation. The greed chart instead uses one 亿元 axis, point-in-time trends, a 62-day gap rule for monthly discontinuities, and no valuation zones.
 
 ## Project files
 
 - `data/valuation_snapshot.json`: snapshot aligned with the Widget `slots.main` schema.
-- `widget/index.html`: source of the responsive dual-axis PE-area/index-close chart.
+- `widget/index.html`: source of the responsive valuation chart and monthly balance/trend chart.
 - `widget/widget_root.txt`: persistent Widget workspace used by the refresh scripts.
-- `scripts/bootstrap_history.py`: resumable quarterly downloader.
-- `scripts/bootstrap_full_history.py`: five-year-batch driver with full-coverage verification.
+- `scripts/bootstrap_history.py`: resumable valuation and financing-balance downloader.
+- `scripts/greed_history.py`: raw-field normalization, completed-month aggregation, and point-in-time trend/score calculations.
+- `scripts/bootstrap_full_history.py`: backward-batch driver with full-coverage verification.
 - `scripts/bootstrap_with_cooldown.py`: rate-limit cooldown runner.
 - `scripts/build_dashboard.py`: CSV merger, statistics calculator, and Widget refresher.
 - `scripts/manual_update.py`: manual update entry point with stale-state handling.
 - `scripts/scheduled_update.py`: scheduled update, snapshot publication, and Telegram wrapper with distinct exit states.
 - `scripts/publish_snapshot.py`: ready-only, snapshot-only, non-destructive public Git publisher.
-- `scripts/telegram_notify.py`: deterministic near-10-year summary, cross-zone comparison, and Telegram sender.
+- `scripts/telegram_notify.py`: deterministic near-10-year valuation summary, cross-zone comparison, and Telegram sender.
 - `tests/test_bootstrap_history.py`: provisional-session refetch, neutral-header, unchanged-data, and dashboard-parser tests.
+- `tests/test_greed_history.py`: registry-order, completed-month, field-normalization, rolling-window, and no-lookahead tests.
 - `tests/test_publish_snapshot.py`: isolated Git publication-scope and stale-snapshot rejection tests.
 - `tests/test_scheduled_update.py`: update, publication, and notification sequencing and exit-state tests.
-- `tests/test_telegram_notify.py`: zone, change, metric-unit, and stale-state notification tests.
+- `tests/test_telegram_notify.py`: zone, change, metric-unit, non-valuation exclusion, and stale-state notification tests.
 - `logs/bootstrap_calls.jsonl`: per-call audit log.
 
 The Widget uses native HTML, CSS, JavaScript, and SVG; it has no package installation or local development-server requirement. Python dependencies are pandas and numpy from the managed runtime. Verify Python syntax with `python3 -m py_compile scripts/*.py`, run all tests with `python3 -m unittest discover -s tests -p 'test_*.py'`, and validate the persistent Widget with `Widget.validate` after HTML changes.

@@ -113,8 +113,9 @@ def build_message(snapshot: dict) -> str:
     generated_date = str(snapshot.get("generatedAt", ""))[:10]
     if not generated_date:
         generated_date = dt.datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
-    indices = snapshot.get("indices", [])
-    stale = snapshot.get("status") != "ready" or any(item.get("stale") for item in indices)
+    all_indices = snapshot.get("indices", [])
+    indices = [item for item in all_indices if item.get("kind", "valuation") == "valuation"]
+    stale = snapshot.get("status") != "ready" or any(item.get("stale") for item in all_indices)
     valuation_dates = sorted({str(item["asOf"]) for item in indices if item.get("asOf")})
     uniform_date = valuation_dates[0] if len(valuation_dates) == 1 else None
 

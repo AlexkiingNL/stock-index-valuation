@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge history, calculate valuation statistics, and refresh the multi-metric Widget."""
+"""Merge history, calculate valuation/greed statistics, and refresh the Widget."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from bootstrap_history import INDICES
+from greed_history import calculate_greed, load_greed_history
 
 ROOT = Path(__file__).resolve().parents[1]
 DANGER_QUANTILE = 0.80
@@ -57,6 +58,8 @@ def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.da
 
 
 def load_history(index_id: str) -> pd.DataFrame:
+    if INDICES[index_id].get("kind") == "greed":
+        return load_greed_history(ROOT, index_id)
     metric = INDICES[index_id]["metric"]
     aliases = METRIC_ALIASES[metric]
     frames = []
@@ -134,12 +137,16 @@ def calculate_full_percentile(history: pd.DataFrame):
 
 
 def new_item(index_id: str, config):
+    kind = config.get("kind", "valuation")
     return {
         "id": index_id,
         "name": config["name"],
-        "code": config["code"],
+        "code": config.get("displayCode", config["code"]),
         "market": "A股" if config["market"] == "CN" else "美股",
+        "kind": kind,
         "metric": config["metric"],
+        "frequency": config.get("frequency", "D"),
+        "unit": config.get("unit", "%" if config["metric"] == "DY" else "倍"),
         "asOf": None,
         "value": None,
         "percentile": None,
@@ -151,6 +158,67 @@ def new_item(index_id: str, config):
     }
 
 
+def update_identity(item: dict, config: dict) -> None:
+    item.update({
+        "name": config["name"],
+        "code": config.get("displayCode", config["code"]),
+        "market": "A股" if config["market"] == "CN" else "美股",
+        "kind": config.get("kind", "valuation"),
+        "metric": config["metric"],
+        "frequency": config.get("frequency", "D"),
+        "unit": config.get("unit", "%" if config["metric"] == "DY" else "倍"),
+    })
+    item.pop("pe", None)
+
+
+def optional_number(value, digits=6):
+    if value is None or not np.isfinite(value):
+        return None
+    return round(float(value), digits)
+
+
+def build_greed_item(index_id: str, config: dict, existing: dict | None):
+    item = existing or new_item(index_id, config)
+    update_identity(item, config)
+    history = load_greed_history(ROOT, index_id)
+    if history.empty:
+        item["stale"] = True
+        return item, False
+    rolling = calculate_greed(history, rolling=True)
+    expanding = calculate_greed(history, rolling=False)
+    latest = history.iloc[-1]
+    latest_rolling = rolling.iloc[-1]
+    latest_expanding = expanding.iloc[-1]
+    peak = history.loc[history["value"].idxmax()]
+    item.update({
+        "asOf": latest["date"].strftime("%Y-%m-%d"),
+        "value": round(float(latest["value"]), 6),
+        "percentile10y": optional_number(latest_rolling["score"], 4),
+        "percentile": optional_number(latest_expanding["score"], 4),
+        "peakDate": peak["date"].strftime("%Y-%m-%d"),
+        "peakValue": round(float(peak["value"]), 6),
+        "stats": dict(NULL_STATS),
+        "chartStats": dict(NULL_CHART_STATS),
+        "series": [],
+    })
+    for index, row in history.iterrows():
+        ten = rolling.iloc[index]
+        full = expanding.iloc[index]
+        item["series"].append({
+            "date": row["date"].strftime("%Y-%m-%d"),
+            "value": round(float(row["value"]), 6),
+            "trend10y": optional_number(ten["trend"]),
+            "deviation10y": optional_number(ten["deviation"], 8),
+            "score10y": optional_number(ten["score"], 4),
+            "trendAll": optional_number(full["trend"]),
+            "deviationAll": optional_number(full["deviation"], 8),
+            "scoreAll": optional_number(full["score"], 4),
+        })
+    ready = item["percentile10y"] is not None and item["percentile"] is not None
+    item["stale"] = not ready
+    return item, ready
+
+
 def main():
     calibration = {
         "csi300": {"asOf": "2026-12-01", "value": 13.65, "percentile10y": 69.4},
@@ -160,19 +228,18 @@ def main():
     snapshot_path = ROOT / "data" / "valuation_snapshot.json"
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     existing = {item["id"]: item for item in snapshot.get("indices", [])}
-    snapshot["schemaVersion"] = "2.0.0"
+    snapshot["schemaVersion"] = "3.0.0"
     snapshot["indices"] = []
     readiness = []
 
     for index_id, config in INDICES.items():
+        if config.get("kind") == "greed":
+            item, ready = build_greed_item(index_id, config, existing.get(index_id))
+            readiness.append(ready)
+            snapshot["indices"].append(item)
+            continue
         item = existing.get(index_id, new_item(index_id, config))
-        item.update({
-            "name": config["name"],
-            "code": config["code"],
-            "market": "A股" if config["market"] == "CN" else "美股",
-            "metric": config["metric"],
-        })
-        item.pop("pe", None)
+        update_identity(item, config)
         fallback = calibration.get(index_id, {"asOf": None, "value": None, "percentile10y": None})
         history = load_history(index_id)
         latest, _, calculated = calculate_statistics(history, config["metric"])
@@ -204,12 +271,11 @@ def main():
     complete = all(readiness)
     snapshot["status"] = "ready" if complete else "partial"
     snapshot["generatedAt"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
-    snapshot["sourceNote"] = (
-        "走势图与分位线使用全部已获取历史并随数据增长重算，"
-        "统计栏及当前分位采用近10年窗口；危险值=80%分位，机会值=20%分位。"
-        if complete
-        else "已接入的历史数据按实际日期展示；近10年窗口不足时不填造分位或统计值。"
+    method_note = (
+        "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，"
+        "逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率。"
     )
+    snapshot["sourceNote"] = method_note if complete else method_note + " 当前仍有缺失或样本不足项，未填造数值。"
     snapshot_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     html_path = ROOT / "widget" / "index.html"
@@ -233,10 +299,16 @@ def main():
         shutil.copy2(html_path, widget_root / "index.html")
 
     for item in snapshot["indices"]:
-        print(
-            f"{item['name']}: {len(item['series'])} rows, asOf={item['asOf']}, "
-            f"{item['metric']}={item['value']}, percentile={item['percentile10y']}"
-        )
+        if item.get("kind") == "greed":
+            print(
+                f"{item['name']}: {len(item['series'])} months, asOf={item['asOf']}, "
+                f"balance={item['value']}亿元, score10y={item['percentile10y']}, scoreAll={item['percentile']}"
+            )
+        else:
+            print(
+                f"{item['name']}: {len(item['series'])} rows, asOf={item['asOf']}, "
+                f"{item['metric']}={item['value']}, percentile={item['percentile10y']}"
+            )
     print(f"status={snapshot['status']}")
 
 
