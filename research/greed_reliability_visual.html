@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>贪婪指数可靠性与改造框架</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+<style>
+  body { margin: 0; padding: 28px 32px; background: #fff; color: #202124; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  section { border-bottom: 1px solid #e5e7eb; }
+  section:last-child { border-bottom: 0; }
+  #correlation { width: 1136px; height: 420px; }
+  #architecture { width: 1136px; height: 400px; }
+</style>
+</head>
+<body>
+<section id="correlation"></section>
+<section id="architecture"></section>
+<script>
+const palette = { blue: '#3978e8', navy: '#334155', gray: '#94a3b8', light: '#eaf1fd', line: '#cbd5e1' };
+const rows = [
+  { name: '3 个月', n: 128, rho: -0.0573, low: -0.3934, high: 0.2337 },
+  { name: '6 个月', n: 125, rho: -0.0378, low: -0.4518, high: 0.2894 },
+  { name: '12 个月', n: 119, rho: -0.0096, low: -0.4810, high: 0.3379 }
+];
+const chart = echarts.init(document.getElementById('correlation'));
+chart.setOption({
+  title: {
+    text: '当前贪婪分数与未来收益：相关性接近零，但不确定性很宽',
+    subtext: 'Spearman ρ；竖线为零相关。区间为 12 个月循环区块自助法 95% 区间。',
+    left: 12, top: 4, textStyle: { fontSize: 20, fontWeight: 500 }, subtextStyle: { fontSize: 13 }
+  },
+  grid: { left: 140, right: 70, top: 100, bottom: 62 },
+  xAxis: { min: -0.55, max: 0.45, name: '与后续收益的 Spearman 相关系数', nameLocation: 'middle', nameGap: 36, axisLabel: { formatter: v => v.toFixed(1) }, splitLine: { lineStyle: { color: '#edf0f3' } } },
+  yAxis: { type: 'category', inverse: true, data: rows.map(d => `${d.name}  ·  N=${d.n}`), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 14 } },
+  series: [
+    { type: 'line', data: [], markLine: { silent: true, symbol: 'none', lineStyle: { color: palette.navy, width: 1 }, label: { show: false }, data: [{ xAxis: 0 }] } },
+    {
+      type: 'custom',
+      data: rows.map((d, i) => [d.low, d.high, d.rho, i]),
+      renderItem: (params, api) => {
+        const low = api.coord([api.value(0), api.value(3)]);
+        const high = api.coord([api.value(1), api.value(3)]);
+        const rho = api.coord([api.value(2), api.value(3)]);
+        return { type: 'group', children: [
+          { type: 'line', shape: { x1: low[0], y1: low[1], x2: high[0], y2: high[1] }, style: { stroke: palette.gray, lineWidth: 6, lineCap: 'round' } },
+          { type: 'line', shape: { x1: low[0], y1: low[1] - 8, x2: low[0], y2: low[1] + 8 }, style: { stroke: palette.gray, lineWidth: 1.5 } },
+          { type: 'line', shape: { x1: high[0], y1: high[1] - 8, x2: high[0], y2: high[1] + 8 }, style: { stroke: palette.gray, lineWidth: 1.5 } },
+          { type: 'circle', shape: { cx: rho[0], cy: rho[1], r: 8 }, style: { fill: palette.blue } },
+          { type: 'text', style: { x: rho[0], y: rho[1] - 20, text: rows[api.value(3)].rho.toFixed(3), textAlign: 'center', fill: palette.navy, fontSize: 13 } }
+        ] };
+      }
+    }
+  ]
+});
+const flow = echarts.init(document.getElementById('architecture'));
+flow.setOption({
+  title: { text: '建议改造：一个杠杆温度，加一句状态解释', subtext: '状态层不参与加减分；新分数只有在样本外优于现有基准后才替换。', left: 12, top: 12, textStyle: { fontSize: 20, fontWeight: 500 }, subtextStyle: { fontSize: 13 } },
+  series: [{
+    type: 'graph', layout: 'none', left: 120, right: 120, top: 92, bottom: 24,
+    edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 9,
+    label: { show: true, fontSize: 14, lineHeight: 21, color: '#202124' },
+    lineStyle: { color: palette.line, width: 2, curveness: 0 },
+    data: [
+      { name: '存量\n余额 / 流通市值', x: 180, y: 40, symbol: 'roundRect', symbolSize: [190, 66], itemStyle: { color: palette.light, borderColor: palette.blue } },
+      { name: '强度\n融资买入 / 成交额', x: 180, y: 145, symbol: 'roundRect', symbolSize: [190, 66], itemStyle: { color: palette.light, borderColor: palette.blue } },
+      { name: '速度\n相对市值的变化', x: 180, y: 250, symbol: 'roundRect', symbolSize: [190, 66], itemStyle: { color: palette.light, borderColor: palette.blue } },
+      { name: '固定等权\n0–100 杠杆温度', x: 470, y: 145, symbol: 'roundRect', symbolSize: [190, 76], itemStyle: { color: '#f1f5f9', borderColor: palette.navy } },
+      { name: '状态解释\n趋势 · 波动 · 去杠杆', x: 780, y: 145, symbol: 'roundRect', symbolSize: [220, 76], itemStyle: { color: '#f8fafc', borderColor: palette.navy } },
+      { name: '现有趋势分数\n保留为基准对照', x: 470, y: 285, symbol: 'roundRect', symbolSize: [190, 60], itemStyle: { color: '#fff', borderColor: palette.gray, borderType: 'dashed' } }
+    ],
+    links: [
+      { source: '存量\n余额 / 流通市值', target: '固定等权\n0–100 杠杆温度' },
+      { source: '强度\n融资买入 / 成交额', target: '固定等权\n0–100 杠杆温度' },
+      { source: '速度\n相对市值的变化', target: '固定等权\n0–100 杠杆温度' },
+      { source: '固定等权\n0–100 杠杆温度', target: '状态解释\n趋势 · 波动 · 去杠杆' },
+      { source: '现有趋势分数\n保留为基准对照', target: '固定等权\n0–100 杠杆温度', lineStyle: { type: 'dashed', color: palette.gray }, label: { show: true, formatter: '样本外比较', fontSize: 12 } }
+    ]
+  }]
+});
+window.addEventListener('resize', () => { chart.resize(); flow.resize(); });
+</script>
+</body>
+</html>

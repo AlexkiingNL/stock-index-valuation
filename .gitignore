@@ -23,3 +23,6 @@ logs/
 
 # Rejected/invalid data quarantine (not for public repo)
 data/ignored/
+
+# Scratch verification artifacts (local only)
+tmp/

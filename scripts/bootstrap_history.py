@@ -273,6 +273,64 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
         raise RuntimeError(f"数据调用失败 {index_id} {start}至{end}: {message}")
 
 
+def update_reversal_market(end_date: dt.date, log_path: Path):
+    """Incrementally update the broad-market monthly price used only by the event check."""
+    target = completed_month_cutoff(end_date)
+    directory = ROOT / "data" / "raw" / "a_greed"
+    frames = []
+    for path in sorted(directory.glob("market_index*.csv")):
+        frame = pd.read_csv(path)
+        date_col = "date" if "date" in frame.columns else "trade_date"
+        if date_col in frame.columns and "close" in frame.columns:
+            frames.append(frame[[date_col, "close"]].rename(columns={date_col: "date"}))
+    if frames:
+        saved = pd.concat(frames, ignore_index=True)
+        saved["date"] = pd.to_datetime(saved["date"], errors="coerce")
+        latest = saved["date"].max().to_period("M")
+        if latest >= pd.Period(target, freq="M"):
+            return None
+        start = (latest + 1).start_time.date()
+    else:
+        start = dt.date(2010, 3, 1)
+    output = directory / f"market_index_{start}_{target}.csv"
+    params = {
+        "ticker": "000985.CSI",
+        "start_date": start.isoformat(),
+        "end_date": target.isoformat(),
+        "frequency": "M",
+        "price_adj": "N",
+        "file_path": str(output),
+    }
+    command = [
+        sys.executable, str(TOOL), "call", "--data-source", "wind",
+        "--api-name", "wind_get_index_price", "--params-json", json.dumps(params),
+    ]
+    started = dt.datetime.now(dt.timezone.utc).isoformat()
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({
+            "time": started, "index": "a_greed_market", "start": str(start),
+            "end": str(target), "returncode": result.returncode,
+        }) + "\n")
+    if result.returncode != 0:
+        output.unlink(missing_ok=True)
+        raise RuntimeError("反转检验的辅助行情更新失败")
+    try:
+        frame = pd.read_csv(output)
+        date_col = "date" if "date" in frame.columns else "trade_date"
+        normalized = frame[[date_col, "close"]].rename(columns={date_col: "date"})
+        normalized["date"] = pd.to_datetime(normalized["date"], errors="coerce")
+        normalized["close"] = pd.to_numeric(normalized["close"], errors="coerce")
+        normalized = normalized.dropna().drop_duplicates("date", keep="last").sort_values("date")
+        if normalized.empty:
+            raise ValueError("辅助行情为空")
+        normalized.assign(date=normalized["date"].dt.strftime("%Y-%m-%d")).to_csv(output, index=False)
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--end-date", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat())
@@ -321,6 +379,13 @@ def main():
         output = run_call(index_id, config, start, end, log_path)
         print(f"  saved {output.relative_to(ROOT)}", flush=True)
         time.sleep(max(0, args.sleep))
+    if "a_greed" in args.indices:
+        try:
+            market_output = update_reversal_market(min(end_date, latest_eligible_date("a_greed")), log_path)
+            if market_output:
+                print(f"  saved {market_output.relative_to(ROOT)}", flush=True)
+        except Exception as exc:
+            print(f"辅助反转检验保留上次结果：{exc}", file=sys.stderr, flush=True)
     print("BOOTSTRAP_COMPLETE", flush=True)
 
 

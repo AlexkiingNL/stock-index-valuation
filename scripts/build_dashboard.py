@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from bootstrap_history import INDICES
+from greed_analysis import add_flow_metrics, classify_flow_state, evaluate_reversals, load_market_prices, score_label
 from greed_history import calculate_greed, load_greed_history
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,27 +187,51 @@ def build_greed_item(index_id: str, config: dict, existing: dict | None):
         return item, False
     rolling = calculate_greed(history, rolling=True)
     expanding = calculate_greed(history, rolling=False)
+    rolling_flow = add_flow_metrics(history, rolling=True)
+    expanding_flow = add_flow_metrics(history, rolling=False)
+    rolling_flow["score"] = rolling["score"]
+    expanding_flow["score"] = expanding["score"]
+    prices = load_market_prices(ROOT)
+    rolling_state = classify_flow_state(rolling_flow, prices)
+    expanding_state = classify_flow_state(expanding_flow, prices)
     latest = history.iloc[-1]
     latest_rolling = rolling.iloc[-1]
     latest_expanding = expanding.iloc[-1]
+    latest_flow = rolling_flow.iloc[-1]
     peak = history.loc[history["value"].idxmax()]
     item.update({
         "asOf": latest["date"].strftime("%Y-%m-%d"),
         "value": round(float(latest["value"]), 6),
         "percentile10y": optional_number(latest_rolling["score"], 4),
         "percentile": optional_number(latest_expanding["score"], 4),
+        "netInflow": optional_number(latest_flow["netInflow"]),
+        "flowRate": optional_number(latest_flow["flowRate"], 8),
+        "flowScore10y": optional_number(rolling_flow.iloc[-1]["flowScore"], 4),
+        "flowScoreAll": optional_number(expanding_flow.iloc[-1]["flowScore"], 4),
+        "state10y": rolling_state.iloc[-1]["state"],
+        "stateAll": expanding_state.iloc[-1]["state"],
         "peakDate": peak["date"].strftime("%Y-%m-%d"),
         "peakValue": round(float(peak["value"]), 6),
         "stats": dict(NULL_STATS),
         "chartStats": dict(NULL_CHART_STATS),
         "series": [],
     })
+    item["label10y"] = score_label(item["percentile10y"])
+    item["label"] = score_label(item["percentile"])
     for index, row in history.iterrows():
         ten = rolling.iloc[index]
         full = expanding.iloc[index]
+        flow_ten = rolling_state.iloc[index]
+        flow_full = expanding_state.iloc[index]
         item["series"].append({
             "date": row["date"].strftime("%Y-%m-%d"),
             "value": round(float(row["value"]), 6),
+            "netInflow": optional_number(flow_ten["netInflow"]),
+            "flowRate": optional_number(flow_ten["flowRate"], 8),
+            "flowScore10y": optional_number(flow_ten["flowScore"], 4),
+            "flowScoreAll": optional_number(flow_full["flowScore"], 4),
+            "state10y": flow_ten["state"],
+            "stateAll": flow_full["state"],
             "trend10y": optional_number(ten["trend"]),
             "deviation10y": optional_number(ten["deviation"], 8),
             "score10y": optional_number(ten["score"], 4),
@@ -214,6 +239,15 @@ def build_greed_item(index_id: str, config: dict, existing: dict | None):
             "deviationAll": optional_number(full["deviation"], 8),
             "scoreAll": optional_number(full["score"], 4),
         })
+    if not prices.empty:
+        reversal = evaluate_reversals(rolling, prices)
+        scored = rolling.dropna(subset=["score"])
+        reversal["scoreStart"] = scored.iloc[0]["date"].strftime("%Y-%m-%d")
+        reversal["scoreEnd"] = scored.iloc[-1]["date"].strftime("%Y-%m-%d")
+        reversal["priceEnd"] = prices.iloc[-1]["date"].strftime("%Y-%m-%d")
+        item["reversalCheck"] = reversal
+    else:
+        item.pop("reversalCheck", None)
     ready = item["percentile10y"] is not None and item["percentile"] is not None
     item["stale"] = not ready
     return item, ready
@@ -273,7 +307,8 @@ def main():
     snapshot["generatedAt"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
     method_note = (
         "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，"
-        "逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率。"
+        "逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率；"
+        "净流入为余额差分，亢奋/退潮仅为固定规则的状态标签，反转统计仅为事后事件检查；辅助信息均不参与分数。"
     )
     snapshot["sourceNote"] = method_note if complete else method_note + " 当前仍有缺失或样本不足项，未填造数值。"
     snapshot_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

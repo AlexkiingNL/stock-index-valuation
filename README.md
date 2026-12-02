@@ -20,7 +20,13 @@ The sixth card is a descriptive leverage-sentiment proxy, not a comprehensive se
 
 For each historical month `t`, the model uses only observations available through that month. **近10年** fits an ordinary least-squares linear trend to at most the latest 120 monthly balances; **全历史** uses an expanding window from the first valid month. Both require at least 36 training months. If `B` is the balance and `T` is its point-in-time fitted trend, relative deviation is `D = B / T - 1`. The 0–100 score is the average-rank historical percentile of the current deviation within the selected window, using only deviations that were themselves calculated without future observations; at least 36 valid deviations are required. Consequently, historical scores do not change when later observations arrive, while the rolling-window model can change its current reading as the window moves.
 
-The card shows the score, month-end balance, current trend deviation, and observation date. Its chart shows month-end balance and the dynamic one-sided trend on one 亿元 axis, marks the selected window's month-end peak with its month, and exposes balance, trend, deviation, and score on hover. It does not use valuation zones, two-point support lines, or R² as evidence of predictive power. High scores indicate elevated leverage positioning relative to the selected historical norm; they are not probabilities of a decline or mean reversion. Raw-balance growth can also reflect market-capacity, eligible-security, and rule changes, so this proxy should eventually be cross-checked against a consistently scoped financing-balance/free-float-market-cap ratio.
+The card shows the score, month-end balance, current trend deviation, and observation date. Plain-language bands are deliberately simple: ≥80 偏高, 60–80 略偏高, 40–60 不高不低, 20–40 略偏低, and <20 偏低. Its chart shows month-end balance and the dynamic one-sided trend on one 亿元 axis, marks the selected window's month-end peak with its month, and exposes balance, trend, deviation, net entry, and score on hover. It does not use valuation zones, two-point support lines, or R² as evidence of predictive power. High scores indicate elevated leverage positioning relative to the selected historical norm; they are not probabilities of a decline or mean reversion.
+
+Net financing entry is the monthly balance difference, and net-entry rate divides it by the prior balance. The flow score is a point-in-time average-rank percentile within the same rolling-10-year or expanding window, requiring 36 valid observations. Fixed 亢奋 requires score≥80, flowScore≥80, and positive trailing six-month 中证全指 return. Fixed 退潮 requires a euphoria month in the prior 12 months plus negative current net entry and a negative current-month index return; only the first month of a continuous cooling segment is an entry event. These are deterministic state descriptions, not investor-identity or return-probability claims. Cooling confirms contemporaneous weakness and recent event counts are too small for reliability estimates. The Widget prioritizes the main score, current net entry, and a plain state rather than a static reversal hit rate.
+
+The time-only trend absorbs the average historical expansion path of financing balance, including relatively smooth market-capacity growth, but it is not contemporaneous market-cap neutralization. A financing-balance/A-share-float-cap ratio answers the separate question of financing per unit of market value. Because the numerator can include funds, bonds, and removed eligible securities while the denominator covers A shares, this ratio is only an approximate capacity check. It never changes the main score, must disclose its own observation date, and is omitted unless complete Shanghai/Shenzhen history is available.
+
+A fixed-rule event check tests the reversal hypothesis without assuming it is true. High entries cross ≥80 from a prior valid month below 80; low entries cross below 20 from a prior valid month at or above 20. The study uses 中证全指（000985.CSI）price-index returns over the next 3/6/12 completed months, excludes left-censored first observations, skips same-direction entries with overlapping forward windows, and leaves incomplete windows pending. It is an ex-ante descriptive event study rather than a trading backtest: publication timing is not modeled, dividends are excluded, and any negative return is not automatically called a “大反转”. The snapshot retains all horizons and outcomes while the main Widget message remains the current flow state. The broad-market monthly price file is incrementally updated alongside the greed history, and auxiliary failure preserves the previous check without staling the primary score.
 
 ## Adding indices
 
@@ -74,8 +80,9 @@ The visible chart uses downloaded history and expands automatically as new dates
 - `data/valuation_snapshot.json`: snapshot aligned with the Widget `slots.main` schema.
 - `widget/index.html`: source of the responsive valuation chart and monthly balance/trend chart.
 - `widget/widget_root.txt`: persistent Widget workspace used by the refresh scripts.
-- `scripts/bootstrap_history.py`: resumable valuation and financing-balance downloader.
+- `scripts/bootstrap_history.py`: resumable valuation, financing-balance, and auxiliary broad-market price downloader.
 - `scripts/greed_history.py`: raw-field normalization, completed-month aggregation, and point-in-time trend/score calculations.
+- `scripts/greed_analysis.py`: score bands, net-entry metrics, euphoria/cooling states, market-price merging, and fixed-rule reversal checks.
 - `scripts/bootstrap_full_history.py`: backward-batch driver with full-coverage verification.
 - `scripts/bootstrap_with_cooldown.py`: rate-limit cooldown runner.
 - `scripts/build_dashboard.py`: CSV merger, statistics calculator, and Widget refresher.
@@ -85,6 +92,8 @@ The visible chart uses downloaded history and expands automatically as new dates
 - `scripts/telegram_notify.py`: deterministic near-10-year valuation summary, cross-zone comparison, and Telegram sender.
 - `tests/test_bootstrap_history.py`: provisional-session refetch, neutral-header, unchanged-data, and dashboard-parser tests.
 - `tests/test_greed_history.py`: registry-order, completed-month, field-normalization, rolling-window, and no-lookahead tests.
+- `tests/test_greed_analysis.py`: plain-language bands, first-entry, non-overlap, and incomplete-window tests.
+- `tests/test_greed_flow.py`: net-entry, no-lookahead flow scores, state transitions, cooling deduplication, and snapshot integration tests.
 - `tests/test_publish_snapshot.py`: isolated Git publication-scope and stale-snapshot rejection tests.
 - `tests/test_scheduled_update.py`: update, publication, and notification sequencing and exit-state tests.
 - `tests/test_telegram_notify.py`: zone, change, metric-unit, non-valuation exclusion, and stale-state notification tests.
