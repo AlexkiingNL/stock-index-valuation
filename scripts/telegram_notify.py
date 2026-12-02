@@ -236,6 +236,7 @@ def main() -> int:
     mode.add_argument("--dry-run", action="store_true", help="只打印摘要，不读取密钥或联网")
     mode.add_argument("--test", action="store_true", help="发送一条通道测试消息")
     mode.add_argument("--update-failed", action="store_true", help="发送更新失败提醒")
+    parser.add_argument("--publish-failed", action="store_true", help="在摘要中附加公开快照发布失败提醒")
     args = parser.parse_args()
 
     try:
@@ -244,6 +245,8 @@ def main() -> int:
         else:
             snapshot = load_snapshot()
             message = build_failure_message(snapshot) if args.update_failed else build_message(snapshot)
+        if args.publish_failed and not args.test and not args.update_failed:
+            message += "\n\n⚠️ 公开快照发布失败；GitHub 暂保留上次发布版本。"
         if args.dry_run:
             print(message)
         else:

@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
+import io
 import json
 import re
 import subprocess
@@ -28,6 +30,68 @@ INDICES = {
     "baijiu": {"code": "399997.SZ", "name": "中证白酒", "start": "2015-01-21", "metric": "PB", "market": "CN"},
     "divlow": {"code": "H30269.CSI", "name": "红利低波", "start": "2013-12-19", "metric": "DY", "market": "CN"},
 }
+HEADER_METRIC_ALIASES = {
+    "PE": ("PE", "市盈率"),
+    "PB": ("PB", "市净率"),
+    "PS": ("PS", "市销率"),
+    "DY": ("DY", "股息率"),
+}
+CANONICAL_METRIC_HEADERS = {
+    "PE": "每日PE(TTM)",
+    "PB": "每日PB",
+    "PS": "每日PS",
+    "DY": "每日DY",
+}
+
+
+def normalize_raw_headers(path: Path, metric: str):
+    """Normalize only the CSV header while preserving every data row byte-for-byte."""
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        header_line = handle.readline()
+        data_rows = handle.read()
+    if not header_line:
+        raise ValueError(f"CSV 文件为空: {path}")
+
+    header = next(csv.reader([header_line]))
+    aliases = HEADER_METRIC_ALIASES[metric]
+    date_col = next((c for c in header if c.strip() == "日期"), None)
+    metric_col = next(
+        (
+            c for c in header
+            if "每日" in c and any(alias in c.upper() for alias in aliases)
+        ),
+        None,
+    )
+    close_col = next((c for c in header if "每日" in c and "收盘" in c), None)
+    if not date_col or not metric_col or not close_col:
+        raise ValueError(f"无法识别日期、每日估值或每日收盘列: {path}")
+
+    normalized = header.copy()
+    replacements = {
+        date_col: "日期",
+        metric_col: CANONICAL_METRIC_HEADERS[metric],
+        close_col: "每日收盘价",
+    }
+    optional_columns = (("代码", "代码"), ("简称", "证券简称"), ("币种", "交易币种"))
+    for marker, canonical in optional_columns:
+        column = next((c for c in header if marker in c), None)
+        if column:
+            replacements[column] = canonical
+    for position, column in enumerate(header):
+        if column in replacements:
+            normalized[position] = replacements[column]
+
+    output = io.StringIO()
+    line_ending = "\r\n" if header_line.endswith("\r\n") else "\n"
+    csv.writer(output, lineterminator=line_ending).writerow(normalized)
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        with temporary.open("w", encoding="utf-8", newline="") as handle:
+            handle.write(output.getvalue())
+            handle.write(data_rows)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def day(value: str) -> dt.date:
@@ -159,7 +223,12 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
         message = result.stderr or result.stdout
         if result.returncode == 0:
-            validate_csv(output)
+            try:
+                normalize_raw_headers(output, config["metric"])
+                validate_csv(output)
+            except Exception:
+                output.unlink(missing_ok=True)
+                raise
             return output
         output.unlink(missing_ok=True)
         if "Too many requests" in message and attempt < 4:

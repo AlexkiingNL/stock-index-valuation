@@ -12,7 +12,7 @@ The dashboard defaults to **近10年** for current decisions and offers a manual
 
 Card progress-bar length equals `clamp(percentileForWindow, 0, 100)%`, not index size or risk. For PE/PB/PS, colors are red ≥80% 高估值, yellow 50–80% 合理偏高, blue 20–50% 合理偏低, and green <20% 低估值. DY maps the same valuation meanings in reverse numeric order: green ≥80%, blue 50–80%, yellow 20–50%, and red <20%.
 
-The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
+The dashboard is built from `data/valuation_snapshot.json`. Raw files are stored by index in `data/raw/`; normalized daily `value` and `close` series are written to `data/history/`. Every fresh download or provisional-session replacement normalizes only the raw CSV header before validation, preserving the data rows and the parser anchors for date, metric, and close. Each index also declares its `metric`, so PB/PS/DY are never mislabeled as PE. Existing valid date ranges are skipped on subsequent runs. If a fetch fails, previously saved data remains available and the Widget is marked **数据过期**.
 
 ## Adding indices
 
@@ -30,7 +30,9 @@ python3 scripts/manual_update.py
 
 This fetches only missing dates within the trailing five-year scope through the data plugin and refreshes the persistent Widget. It starts immediately after the saved breakpoint rather than routinely refetching a fixed 7-day window: October 2 is fetched alone when the previous session was October 1, while October 2–30 is fetched when updating on October 30. A saved session is requested again only if its file was written before that session's finalized close, allowing provisional values to be replaced.
 
-The existing scheduled task runs `python3 scripts/scheduled_update.py` at 08:30 Asia/Shanghai from Tuesday through Saturday. This wrapper calls the manual update exactly once, then sends the Telegram summary. Exit code 0 means update and delivery succeeded; exit code 2 means data updated but Telegram delivery failed, which does not mark valid data as stale; other nonzero codes come from the update.
+The existing scheduled task runs `python3 scripts/scheduled_update.py` at 08:30 Asia/Shanghai from Tuesday through Saturday. This wrapper calls the manual update, public snapshot publication, and Telegram notification exactly once each, in that order. Publication commits and pushes only `data/valuation_snapshot.json` after requiring a ready, non-stale snapshot, no pre-staged changes, and matching local and remote `main` heads. It never auto-merges, rebases, force-pushes, or includes raw history, Widget files, code, or credentials in the daily snapshot commit. If publication fails, the Telegram summary carries a warning and the public repository retains its previous published snapshot.
+
+Exit code 0 means update, publication, and Telegram delivery succeeded; code 2 means Telegram delivery failed after a successful update and publication; code 3 means publication failed but Telegram delivered the warning; code 4 means publication and Telegram both failed; other nonzero codes come from the update. Update failures skip publication. None of these delivery failures marks valid data as stale.
 
 Telegram credentials live only in the Git-ignored `.env.telegram` file with owner-only permissions:
 
@@ -69,12 +71,16 @@ The visible chart uses all downloaded history and expands automatically as new d
 - `scripts/bootstrap_with_cooldown.py`: rate-limit cooldown runner.
 - `scripts/build_dashboard.py`: CSV merger, statistics calculator, and Widget refresher.
 - `scripts/manual_update.py`: manual update entry point with stale-state handling.
-- `scripts/scheduled_update.py`: scheduled update wrapper with separate update and delivery exit states.
+- `scripts/scheduled_update.py`: scheduled update, snapshot publication, and Telegram wrapper with distinct exit states.
+- `scripts/publish_snapshot.py`: ready-only, snapshot-only, non-destructive public Git publisher.
 - `scripts/telegram_notify.py`: deterministic near-10-year summary, cross-zone comparison, and Telegram sender.
+- `tests/test_bootstrap_history.py`: provisional-session refetch, neutral-header, unchanged-data, and dashboard-parser tests.
+- `tests/test_publish_snapshot.py`: isolated Git publication-scope and stale-snapshot rejection tests.
+- `tests/test_scheduled_update.py`: update, publication, and notification sequencing and exit-state tests.
 - `tests/test_telegram_notify.py`: zone, change, metric-unit, and stale-state notification tests.
 - `logs/bootstrap_calls.jsonl`: per-call audit log.
 
-The Widget uses native HTML, CSS, JavaScript, and SVG; it has no package installation or local development-server requirement. Python dependencies are pandas and numpy from the managed runtime. Verify Python syntax with `python3 -m py_compile scripts/*.py`, run notification tests with `python3 -m unittest tests/test_telegram_notify.py`, and validate the persistent Widget with `Widget.validate` after HTML changes.
+The Widget uses native HTML, CSS, JavaScript, and SVG; it has no package installation or local development-server requirement. Python dependencies are pandas and numpy from the managed runtime. Verify Python syntax with `python3 -m py_compile scripts/*.py`, run all tests with `python3 -m unittest discover -s tests -p 'test_*.py'`, and validate the persistent Widget with `Widget.validate` after HTML changes.
 
 ## Repository sync
 
