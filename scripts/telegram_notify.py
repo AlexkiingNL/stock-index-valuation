@@ -25,6 +25,20 @@ ZONE_ICONS = {
     "低估值": "🟢",
 }
 
+GREED_ICONS = ((80, "🔴"), (50, "🟡"), (20, "🔵"))
+
+
+def greed_label(score: float) -> str:
+    if score >= 80:
+        return "偏高"
+    if score >= 60:
+        return "略偏高"
+    if score >= 40:
+        return "不高不低"
+    if score >= 20:
+        return "略偏低"
+    return "偏低"
+
 
 def zone_for(metric: str, percentile: float | None) -> str | None:
     if percentile is None:
@@ -109,12 +123,27 @@ def current_line(item: dict, include_date: bool = False) -> str:
     return "｜".join(parts)
 
 
+def greed_line(item: dict) -> str:
+    name = item.get("name", item.get("id", "大A贪婪指数"))
+    score = item.get("percentile10y")
+    if score is None:
+        return f"⚪ {name}：暂无评分｜数据 {item.get('asOf') or '日期未知'}"
+    icon = next((icon for threshold, icon in GREED_ICONS if score >= threshold), "🟢")
+    parts = [
+        f"{icon} {name}：{greed_label(float(score))}",
+        f"{float(score):.2f}",
+        str(item.get("asOf") or "日期未知"),
+    ]
+    return "｜".join(parts)
+
+
 def build_message(snapshot: dict) -> str:
     generated_date = str(snapshot.get("generatedAt", ""))[:10]
     if not generated_date:
         generated_date = dt.datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
     all_indices = snapshot.get("indices", [])
     indices = [item for item in all_indices if item.get("kind", "valuation") == "valuation"]
+    greed_items = [item for item in all_indices if item.get("kind") == "greed"]
     stale = snapshot.get("status") != "ready" or any(item.get("stale") for item in all_indices)
     valuation_dates = sorted({str(item["asOf"]) for item in indices if item.get("asOf")})
     uniform_date = valuation_dates[0] if len(valuation_dates) == 1 else None
@@ -154,6 +183,8 @@ def build_message(snapshot: dict) -> str:
     lines.extend(changes or ["未检测到可确认的跨区变化。"])
     lines.extend(["", valuation_heading])
     lines.extend(current_line(item, include_date=uniform_date is None) for item in indices)
+    for item in greed_items:
+        lines.append(greed_line(item))
     if stale:
         lines.extend(["", "⚠️ 当前包含过期或不完整数据；缺失值未填造。"])
     message = "\n".join(lines)

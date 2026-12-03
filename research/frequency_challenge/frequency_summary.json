@@ -1,0 +1,661 @@
+{
+  "study": "frequency_challenge",
+  "index": {
+    "name": "中证全指",
+    "code": "000985.CSI",
+    "adjusted": false
+  },
+  "balanceStart": "2010-03-31",
+  "cutoff": "2026-11-27",
+  "parameters": {
+    "rollingYears": 10,
+    "horizonsMonths": [
+      3,
+      6,
+      12
+    ],
+    "bootstrapRepetitions": 5000,
+    "bootstrapSeed": 42,
+    "elapsedDaysPerYear": 365.2425,
+    "biweeklyAnchor": "2010-01-01",
+    "flowRankingVariable": "flowRate"
+  },
+  "data": {
+    "commonBalanceDays": 4047,
+    "priceDays": 4104
+  },
+  "frequencies": {
+    "monthly": {
+      "label": "月频",
+      "minimumTrainingObservations": 36,
+      "minimumScoreObservations": 36,
+      "firstObservation": "2010-03-31",
+      "lastObservation": "2026-10-30",
+      "lastPeriodEnd": "2026-10-31",
+      "observations": 200,
+      "validScores": 130,
+      "firstValidScoreDate": "2016-01-29",
+      "latest": {
+        "date": "2026-10-30",
+        "balance": 23078.11898362,
+        "score": 63.33333333333333,
+        "netInflow": -2246.07142104,
+        "flowRate": -0.08869272364287278,
+        "flowScore": 1.6666666666666667,
+        "close": 4952.5,
+        "return6m": -0.21912693582413845,
+        "periodReturn": -0.12317974593900771,
+        "state": "退潮：增量资金转负",
+        "isHigh": false,
+        "isEuphoria": false,
+        "isCooling": true
+      },
+      "correlations": {
+        "3": {
+          "n": 127,
+          "rho": -0.04287192347277897,
+          "ciLow": -0.37277396890021686,
+          "ciHigh": 0.2288166610009574,
+          "blockLength": 12,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "6": {
+          "n": 124,
+          "rho": -0.01818791582825545,
+          "ciLow": -0.43248561585576367,
+          "ciHigh": 0.2987844161300748,
+          "blockLength": 12,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "12": {
+          "n": 118,
+          "rho": 0.0033503717020463533,
+          "ciLow": -0.4673167653273558,
+          "ciHigh": 0.34032212246267424,
+          "blockLength": 12,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        }
+      },
+      "events": {
+        "high": {
+          "3": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.06766728911534758,
+            "medianMaxDrawdown": -0.0826646283329534,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.10133098690766723,
+            "medianMaxDrawdown": -0.10108998057221302,
+            "drawdownLeMinus10": 1
+          },
+          "12": {
+            "candidateEntries": 2,
+            "retainedEvents": 1,
+            "completedEvents": 1,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.18301450710910272,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "euphoria": {
+          "3": {
+            "candidateEntries": 5,
+            "retainedEvents": 5,
+            "completedEvents": 5,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": 0.00031160362368187755,
+            "medianMaxDrawdown": -0.11486771303554488,
+            "drawdownLeMinus10": 4
+          },
+          "6": {
+            "candidateEntries": 5,
+            "retainedEvents": 3,
+            "completedEvents": 3,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": -0.00830392703109839,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 5,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.18301450710910272,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "cooling": {
+          "3": {
+            "candidateEntries": 6,
+            "retainedEvents": 5,
+            "completedEvents": 5,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.11612013040816205,
+            "medianMaxDrawdown": -0.08488724919132573,
+            "drawdownLeMinus10": 2
+          },
+          "6": {
+            "candidateEntries": 6,
+            "retainedEvents": 3,
+            "completedEvents": 2,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.12870534606290973,
+            "medianMaxDrawdown": -0.12148919304503086,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 6,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.3650400309109001,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        }
+      }
+    },
+    "weekly": {
+      "label": "周频",
+      "minimumTrainingObservations": 156,
+      "minimumScoreObservations": 156,
+      "firstObservation": "2010-04-02",
+      "lastObservation": "2026-11-27",
+      "lastPeriodEnd": "2026-11-27",
+      "observations": 854,
+      "validScores": 544,
+      "firstValidScoreDate": "2016-04-15",
+      "latest": {
+        "date": "2026-11-27",
+        "balance": 21071.11988512,
+        "score": 43.444227005870836,
+        "netInflow": -366.7975492600017,
+        "flowRate": -0.017109756597521373,
+        "flowScore": 7.436399217221135,
+        "close": 4951.92,
+        "return6m": -0.2315265431792224,
+        "periodReturn": 0.04353983196039879,
+        "state": "资金净流出",
+        "isHigh": false,
+        "isEuphoria": false,
+        "isCooling": false
+      },
+      "correlations": {
+        "3": {
+          "n": 530,
+          "rho": -0.03474684531331196,
+          "ciLow": -0.36240249698167254,
+          "ciHigh": 0.20406960522443002,
+          "blockLength": 52,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "6": {
+          "n": 517,
+          "rho": 0.021337061215101934,
+          "ciLow": -0.3830130219372869,
+          "ciHigh": 0.32012708774392734,
+          "blockLength": 52,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "12": {
+          "n": 492,
+          "rho": 0.03402330106589662,
+          "ciLow": -0.4261859475595749,
+          "ciHigh": 0.37525818544749345,
+          "blockLength": 52,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        }
+      },
+      "events": {
+        "high": {
+          "3": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.03443847945880013,
+            "medianMaxDrawdown": -0.08830664886762823,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.08481106418757345,
+            "medianMaxDrawdown": -0.10592139865523037,
+            "drawdownLeMinus10": 1
+          },
+          "12": {
+            "candidateEntries": 2,
+            "retainedEvents": 1,
+            "completedEvents": 1,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.16915307607759256,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "euphoria": {
+          "3": {
+            "candidateEntries": 11,
+            "retainedEvents": 4,
+            "completedEvents": 4,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": 0.0038339014144408434,
+            "medianMaxDrawdown": -0.09519459904889066,
+            "drawdownLeMinus10": 2
+          },
+          "6": {
+            "candidateEntries": 11,
+            "retainedEvents": 3,
+            "completedEvents": 3,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": -0.04793789422610373,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 11,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.16915307607759256,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "cooling": {
+          "3": {
+            "candidateEntries": 20,
+            "retainedEvents": 6,
+            "completedEvents": 5,
+            "pendingEvents": 1,
+            "negativeReturns": 1,
+            "medianReturn": 0.013273304170833944,
+            "medianMaxDrawdown": -0.10550194890645559,
+            "drawdownLeMinus10": 4
+          },
+          "6": {
+            "candidateEntries": 20,
+            "retainedEvents": 4,
+            "completedEvents": 3,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.10685710037978624,
+            "medianMaxDrawdown": -0.10550194890645559,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 20,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.17468296824731322,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        }
+      }
+    },
+    "biweekly": {
+      "label": "双周频",
+      "minimumTrainingObservations": 78,
+      "minimumScoreObservations": 78,
+      "firstObservation": "2010-04-09",
+      "lastObservation": "2026-11-27",
+      "lastPeriodEnd": "2026-11-27",
+      "observations": 435,
+      "validScores": 281,
+      "firstValidScoreDate": "2016-03-04",
+      "latest": {
+        "date": "2026-11-27",
+        "balance": 21071.11988512,
+        "score": 43.46153846153846,
+        "netInflow": -1426.7294846800032,
+        "flowRate": -0.06341626087136908,
+        "flowScore": 1.153846153846154,
+        "close": 4951.92,
+        "return6m": -0.2315265431792224,
+        "periodReturn": -0.02102497494202571,
+        "state": "退潮：增量资金转负",
+        "isHigh": false,
+        "isEuphoria": false,
+        "isCooling": true
+      },
+      "correlations": {
+        "3": {
+          "n": 274,
+          "rho": -0.05823384295942036,
+          "ciLow": -0.38942027929219625,
+          "ciHigh": 0.19703884414089307,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "6": {
+          "n": 267,
+          "rho": -0.002688570378568502,
+          "ciLow": -0.41687846054843314,
+          "ciHigh": 0.30109327943408265,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "12": {
+          "n": 254,
+          "rho": 0.014991321287662637,
+          "ciLow": -0.4532434698262447,
+          "ciHigh": 0.3486358090505959,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        }
+      },
+      "events": {
+        "high": {
+          "3": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.06236156035966067,
+            "medianMaxDrawdown": -0.0826646283329534,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.10463056095066042,
+            "medianMaxDrawdown": -0.10108998057221302,
+            "drawdownLeMinus10": 1
+          },
+          "12": {
+            "candidateEntries": 2,
+            "retainedEvents": 1,
+            "completedEvents": 1,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.21134038695197455,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "euphoria": {
+          "3": {
+            "candidateEntries": 8,
+            "retainedEvents": 5,
+            "completedEvents": 5,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": 0.005660498016556437,
+            "medianMaxDrawdown": -0.11486771303554488,
+            "drawdownLeMinus10": 3
+          },
+          "6": {
+            "candidateEntries": 8,
+            "retainedEvents": 3,
+            "completedEvents": 3,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": -0.008298900699929779,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 8,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.21134038695197455,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "cooling": {
+          "3": {
+            "candidateEntries": 11,
+            "retainedEvents": 6,
+            "completedEvents": 5,
+            "pendingEvents": 1,
+            "negativeReturns": 1,
+            "medianReturn": 0.03470672989959933,
+            "medianMaxDrawdown": -0.08488724919132573,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 11,
+            "retainedEvents": 3,
+            "completedEvents": 2,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.07029896334867669,
+            "medianMaxDrawdown": -0.12148919304503086,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 11,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.22082036437796293,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "monthlyComparison": {
+      "coreScoreColumns": [
+        "trend",
+        "deviation",
+        "score"
+      ],
+      "coreScoreMatch": true,
+      "flowScoreMatch": true,
+      "return6mBothFiniteObservations": 194,
+      "return6mDifferentAmongBothFinite": 84,
+      "referenceStaticHigh6mMedianReturn": 0.0970944157856879,
+      "researchStaticHigh6mMedianReturn": 0.10133098690766723,
+      "staticHigh6mMedianReturnDifference": 0.004236571121979338,
+      "scopeNote": "仅核对 trend/deviation/score 与净流入率分位；本研究价格收益和事件目标按实际观察日加减日历月并取不晚于目标日的交易日，不声称与既有全部收益口径一致。"
+    },
+    "scoreRows": 1489,
+    "eventRowsIncludingDeduplicated": 201
+  },
+  "postHocRobustness": {
+    "analysisType": "post_hoc_sensitivity",
+    "notUsedForSelection": true,
+    "primaryAnchor": "2010-01-01",
+    "shiftedAnchor": "2010-01-08",
+    "shiftDays": 7,
+    "shiftedBiweekly": {
+      "firstObservation": "2010-04-02",
+      "lastObservation": "2026-11-20",
+      "observations": 435,
+      "validScores": 281,
+      "correlations": {
+        "3": {
+          "n": 274,
+          "rho": -0.03406759024848551,
+          "ciLow": -0.3625534033146135,
+          "ciHigh": 0.22707962364305606,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "6": {
+          "n": 268,
+          "rho": -0.00912317716097297,
+          "ciLow": -0.41772294065833004,
+          "ciHigh": 0.29031135129068436,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        },
+        "12": {
+          "n": 255,
+          "rho": 0.013221429791420014,
+          "ciLow": -0.44780510371379445,
+          "ciHigh": 0.35124452887686014,
+          "blockLength": 26,
+          "bootstrapRepetitions": 5000,
+          "bootstrapValid": 5000
+        }
+      },
+      "euphoria": {
+        "candidateEntries": 6,
+        "sixMonths": {
+          "candidateEntries": 6,
+          "retainedEvents": 3,
+          "completedEvents": 3,
+          "pendingEvents": 0,
+          "negativeReturns": 2,
+          "medianReturn": -0.04793789422610373,
+          "medianMaxDrawdown": -0.14713927334964083,
+          "drawdownLeMinus10": 2
+        }
+      },
+      "events": {
+        "high": {
+          "3": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.027936744759180232,
+            "medianMaxDrawdown": -0.08830664886762823,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 2,
+            "retainedEvents": 2,
+            "completedEvents": 2,
+            "pendingEvents": 0,
+            "negativeReturns": 1,
+            "medianReturn": 0.08722184821808343,
+            "medianMaxDrawdown": -0.10592139865523037,
+            "drawdownLeMinus10": 1
+          },
+          "12": {
+            "candidateEntries": 2,
+            "retainedEvents": 1,
+            "completedEvents": 1,
+            "pendingEvents": 0,
+            "negativeReturns": 0,
+            "medianReturn": 0.16915307607759256,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "euphoria": {
+          "3": {
+            "candidateEntries": 6,
+            "retainedEvents": 5,
+            "completedEvents": 5,
+            "pendingEvents": 0,
+            "negativeReturns": 4,
+            "medianReturn": -0.0021722765006451095,
+            "medianMaxDrawdown": -0.12615175410489454,
+            "drawdownLeMinus10": 4
+          },
+          "6": {
+            "candidateEntries": 6,
+            "retainedEvents": 3,
+            "completedEvents": 3,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": -0.04793789422610373,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 6,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.16915307607759256,
+            "medianMaxDrawdown": -0.14713927334964083,
+            "drawdownLeMinus10": 1
+          }
+        },
+        "cooling": {
+          "3": {
+            "candidateEntries": 10,
+            "retainedEvents": 5,
+            "completedEvents": 5,
+            "pendingEvents": 0,
+            "negativeReturns": 2,
+            "medianReturn": 0.06336555298112789,
+            "medianMaxDrawdown": -0.049637023952072146,
+            "drawdownLeMinus10": 1
+          },
+          "6": {
+            "candidateEntries": 10,
+            "retainedEvents": 3,
+            "completedEvents": 2,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.12124711320276471,
+            "medianMaxDrawdown": -0.12148919304503086,
+            "drawdownLeMinus10": 2
+          },
+          "12": {
+            "candidateEntries": 10,
+            "retainedEvents": 2,
+            "completedEvents": 1,
+            "pendingEvents": 1,
+            "negativeReturns": 0,
+            "medianReturn": 0.3086365163869187,
+            "medianMaxDrawdown": -0.13747643718360614,
+            "drawdownLeMinus10": 1
+          }
+        }
+      }
+    },
+    "interpretation": "两个相位的差异属于双周频稳健性局限，不得据此挑选更好的锚点。"
+  }
+}

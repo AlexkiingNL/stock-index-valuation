@@ -106,22 +106,32 @@ class MessageTests(unittest.TestCase):
         snapshot["indices"][0]["stale"] = True
         self.assertIn("当前包含过期或不完整数据", notify.build_message(snapshot))
 
-    def test_greed_card_is_not_mislabeled_as_valuation(self):
+    def test_greed_card_uses_plain_status_and_two_decimal_score(self):
         snapshot = self.snapshot()
-        snapshot["indices"].append({
+        greed = {
             "id": "a_greed",
             "name": "大A贪婪指数",
             "kind": "greed",
             "metric": "GREED",
             "value": 21640.95,
-            "percentile10y": 53.3,
+            "percentile10y": 53.3333,
             "asOf": "2026-11-30",
             "stale": False,
             "series": [],
-        })
+        }
+        snapshot["indices"].append(greed)
+        self.assertEqual(
+            notify.greed_line(greed),
+            "🟡 大A贪婪指数：不高不低｜53.33｜2026-11-30",
+        )
         message = notify.build_message(snapshot)
-        self.assertNotIn("大A贪婪指数", message)
+        self.assertIn("大A贪婪指数：不高不低｜53.33｜2026-11-30", message)
+        self.assertNotIn("沪深合计融资余额", message)
         self.assertNotIn("GREED", message)
+        # 贪婪卡不适用估值区间，也不参与跨区变化统计
+        self.assertNotIn("大A贪婪指数：合理", message)
+        self.assertNotIn("大A贪婪指数：低估值", message)
+        self.assertNotIn("大A贪婪指数：高估值", message)
         snapshot["indices"][-1]["stale"] = True
         self.assertIn("当前包含过期或不完整数据", notify.build_message(snapshot))
 
