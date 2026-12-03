@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0.0",
-  "generatedAt": "2026-12-03T08:51:17+08:00",
+  "generatedAt": "2026-12-04T07:30:57+08:00",
   "status": "ready",
   "sourceNote": "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率；净流入为余额差分，亢奋/退潮仅为固定规则的状态标签，反转统计仅为事后事件检查；辅助信息均不参与分数。",
   "indices": [
@@ -9,8 +9,8 @@
       "name": "沪深300",
       "code": "000300.SH",
       "market": "A股",
-      "asOf": "2026-12-02",
-      "percentile10y": 69.1516,
+      "asOf": "2026-12-03",
+      "percentile10y": 68.2867,
       "stale": false,
       "series": [
         {
@@ -26317,26 +26317,31 @@
           "date": "2026-12-02",
           "value": 13.6393,
           "close": 4076.0921
+        },
+        {
+          "date": "2026-12-03",
+          "value": 13.5778,
+          "close": 4059.9323
         }
       ],
       "stats": {
         "median": 12.7229,
         "danger": 14.17106,
         "opportunity": 11.6965,
-        "mean": 12.889009225700164,
-        "std": 1.3527718700423286,
-        "plus1Std": 14.241781095742493,
-        "minus1Std": 11.536237355657835,
-        "zScore": 0.5546321526307015
+        "mean": 12.88897697693575,
+        "std": 1.352754516147242,
+        "plus1Std": 14.241731493082991,
+        "minus1Std": 11.536222460788508,
+        "zScore": 0.5092003130221112
       },
       "chartStats": {
         "median": 13.2371,
-        "danger": 15.908,
-        "opportunity": 11.3946
+        "danger": 15.90798,
+        "opportunity": 11.39462
       },
       "metric": "PE",
-      "value": 13.6393,
-      "percentile": 56.3771,
+      "value": 13.5778,
+      "percentile": 55.5302,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -26346,8 +26351,8 @@
       "name": "标普500",
       "code": "SPX.GI",
       "market": "美股",
-      "asOf": "2026-12-02",
-      "percentile10y": 25.388,
+      "asOf": "2026-12-03",
+      "percentile10y": 25.3482,
       "stale": false,
       "series": [
         {
@@ -64659,26 +64664,31 @@
           "date": "2026-12-02",
           "value": 22.8324,
           "close": 7401.26
+        },
+        {
+          "date": "2026-12-03",
+          "value": 22.8309,
+          "close": 7405.98
         }
       ],
       "stats": {
         "median": 24.5635,
         "danger": 28.43292,
         "opportunity": 21.91856,
-        "mean": 25.42383684838838,
-        "std": 4.418639840721202,
-        "plus1Std": 29.84247668910958,
-        "minus1Std": 21.005197007667178,
-        "zScore": -0.5864784055279352
+        "mean": 25.423845284520493,
+        "std": 4.418634869999544,
+        "plus1Std": 29.842480154520036,
+        "minus1Std": 21.00521041452095,
+        "zScore": -0.5868204458633534
       },
       "chartStats": {
-        "median": 21.101750000000003,
-        "danger": 25.890420000000002,
-        "opportunity": 17.26424
+        "median": 21.1021,
+        "danger": 25.889640000000004,
+        "opportunity": 17.26438
       },
       "metric": "PE",
-      "value": 22.8324,
-      "percentile": 59.1621,
+      "value": 22.8309,
+      "percentile": 59.1544,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -64688,8 +64698,8 @@
       "name": "纳斯达克100",
       "code": "NDX.GI",
       "market": "美股",
-      "asOf": "2026-12-02",
-      "percentile10y": 17.7875,
+      "asOf": "2026-12-03",
+      "percentile10y": 16.7529,
       "stale": false,
       "series": [
         {
@@ -84396,26 +84406,31 @@
           "date": "2026-12-02",
           "value": 25.9739,
           "close": 27367.56
+        },
+        {
+          "date": "2026-12-03",
+          "value": 25.7537,
+          "close": 27610.99
         }
       ],
       "stats": {
         "median": 31.2051,
         "danger": 35.68598,
         "opportunity": 26.67438,
-        "mean": 31.138075208913648,
-        "std": 4.738120132934662,
-        "plus1Std": 35.87619534184831,
-        "minus1Std": 26.399955075978987,
-        "zScore": -1.0899206993544714
+        "mean": 31.138171070433742,
+        "std": 4.738008757179178,
+        "plus1Std": 35.87617982761292,
+        "minus1Std": 26.400162313254565,
+        "zScore": -1.136441772564271
       },
       "chartStats": {
-        "median": 26.9153,
-        "danger": 34.4905,
-        "opportunity": 21.0545
+        "median": 26.9136,
+        "danger": 34.49014,
+        "opportunity": 21.054660000000002
       },
       "metric": "PE",
-      "value": 25.9739,
-      "percentile": 47.3738,
+      "value": 25.7537,
+      "percentile": 46.3217,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -84426,9 +84441,9 @@
       "code": "399997.SZ",
       "market": "A股",
       "metric": "PB",
-      "asOf": "2026-12-02",
-      "value": 4.3464,
-      "percentile10y": 5.8072,
+      "asOf": "2026-12-03",
+      "value": 4.3541,
+      "percentile10y": 5.8896,
       "stale": false,
       "series": [
         {
@@ -98845,24 +98860,29 @@
           "date": "2026-12-02",
           "value": 4.3464,
           "close": 6888.1449
+        },
+        {
+          "date": "2026-12-03",
+          "value": 4.3541,
+          "close": 6892.9977
         }
       ],
       "stats": {
         "median": 7.23595,
         "danger": 9.78958,
         "opportunity": 5.21098,
-        "mean": 7.677138426688633,
-        "std": 2.711001895764834,
-        "plus1Std": 10.388140322453467,
-        "minus1Std": 4.9661365309238,
-        "zScore": -1.2286005523979753
+        "mean": 7.677102224052719,
+        "std": 2.711045684015446,
+        "plus1Std": 10.388147908068165,
+        "minus1Std": 4.966056540037274,
+        "zScore": -1.2257271220641617
       },
       "chartStats": {
-        "median": 6.6232,
-        "danger": 9.19358,
-        "opportunity": 4.54328
+        "median": 6.621449999999999,
+        "danger": 9.19332,
+        "opportunity": 4.54232
       },
-      "percentile": 16.7881,
+      "percentile": 16.9903,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -98873,9 +98893,9 @@
       "code": "H30269.CSI",
       "market": "A股",
       "metric": "DY",
-      "asOf": "2026-12-02",
-      "value": 4.5032,
-      "percentile10y": 39.3328,
+      "asOf": "2026-12-03",
+      "value": 4.5229,
+      "percentile10y": 40.3213,
       "stale": false,
       "series": [
         {
@@ -114622,24 +114642,29 @@
           "date": "2026-12-02",
           "value": 4.5032,
           "close": 1.1298
+        },
+        {
+          "date": "2026-12-03",
+          "value": 4.5229,
+          "close": 1.1285
         }
       ],
       "stats": {
         "median": 4.99905,
         "danger": 3.90428,
         "opportunity": 5.908,
-        "mean": 4.832567421746293,
-        "std": 1.1404670268671129,
-        "plus1Std": 5.973034448613406,
-        "minus1Std": 3.69210039487918,
-        "zScore": -0.2888004773369667
+        "mean": 4.8326882207578254,
+        "std": 1.140418686006033,
+        "plus1Std": 5.973106906763858,
+        "minus1Std": 3.6922695347517926,
+        "zScore": -0.2716442869265531
       },
       "chartStats": {
-        "median": 4.8419,
-        "danger": 3.89488,
-        "opportunity": 5.74678
+        "median": 4.8416999999999994,
+        "danger": 3.8952400000000003,
+        "opportunity": 5.74674
       },
-      "percentile": 41.3147,
+      "percentile": 42.4127,
       "kind": "valuation",
       "frequency": "D",
       "unit": "%"
