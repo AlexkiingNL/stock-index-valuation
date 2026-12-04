@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0.0",
-  "generatedAt": "2026-12-04T07:30:57+08:00",
+  "generatedAt": "2026-12-05T07:30:52+08:00",
   "status": "ready",
   "sourceNote": "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率；净流入为余额差分，亢奋/退潮仅为固定规则的状态标签，反转统计仅为事后事件检查；辅助信息均不参与分数。",
   "indices": [
@@ -9,8 +9,8 @@
       "name": "沪深300",
       "code": "000300.SH",
       "market": "A股",
-      "asOf": "2026-12-03",
-      "percentile10y": 68.2867,
+      "asOf": "2026-12-04",
+      "percentile10y": 66.2413,
       "stale": false,
       "series": [
         {
@@ -26322,26 +26322,31 @@
           "date": "2026-12-03",
           "value": 13.5778,
           "close": 4059.9323
+        },
+        {
+          "date": "2026-12-04",
+          "value": 13.501,
+          "close": 4005.7912
         }
       ],
       "stats": {
-        "median": 12.7229,
-        "danger": 14.17106,
-        "opportunity": 11.6965,
-        "mean": 12.88897697693575,
-        "std": 1.352754516147242,
-        "plus1Std": 14.241731493082991,
-        "minus1Std": 11.536222460788508,
-        "zScore": 0.5092003130221112
+        "median": 12.7237,
+        "danger": 14.17084,
+        "opportunity": 11.6968,
+        "mean": 12.88922894195142,
+        "std": 1.3525330133252866,
+        "plus1Std": 14.241761955276706,
+        "minus1Std": 11.536695928626132,
+        "zScore": 0.4523150651565266
       },
       "chartStats": {
         "median": 13.2371,
-        "danger": 15.90798,
-        "opportunity": 11.39462
+        "danger": 15.90796,
+        "opportunity": 11.39464
       },
       "metric": "PE",
-      "value": 13.5778,
-      "percentile": 55.5302,
+      "value": 13.501,
+      "percentile": 54.1896,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -26351,8 +26356,8 @@
       "name": "标普500",
       "code": "SPX.GI",
       "market": "美股",
-      "asOf": "2026-12-03",
-      "percentile10y": 25.3482,
+      "asOf": "2026-12-04",
+      "percentile10y": 25.2586,
       "stale": false,
       "series": [
         {
@@ -64669,26 +64674,31 @@
           "date": "2026-12-03",
           "value": 22.8309,
           "close": 7405.98
+        },
+        {
+          "date": "2026-12-04",
+          "value": 22.8198,
+          "close": 7297.07
         }
       ],
       "stats": {
-        "median": 24.5635,
-        "danger": 28.43292,
-        "opportunity": 21.91856,
-        "mean": 25.423845284520493,
-        "std": 4.418634869999544,
-        "plus1Std": 29.842480154520036,
-        "minus1Std": 21.00521041452095,
-        "zScore": -0.5868204458633534
+        "median": 24.56305,
+        "danger": 28.43248,
+        "opportunity": 21.92044,
+        "mean": 25.422809466984884,
+        "std": 4.418061126166142,
+        "plus1Std": 29.840870593151024,
+        "minus1Std": 21.004748340818743,
+        "zScore": -0.5891746158894127
       },
       "chartStats": {
-        "median": 21.1021,
-        "danger": 25.889640000000004,
-        "opportunity": 17.26438
+        "median": 21.10235,
+        "danger": 25.88886,
+        "opportunity": 17.26452
       },
       "metric": "PE",
-      "value": 22.8309,
-      "percentile": 59.1544,
+      "value": 22.8198,
+      "percentile": 59.0814,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -64698,8 +64708,8 @@
       "name": "纳斯达克100",
       "code": "NDX.GI",
       "market": "美股",
-      "asOf": "2026-12-03",
-      "percentile10y": 16.7529,
+      "asOf": "2026-12-04",
+      "percentile10y": 17.0247,
       "stale": false,
       "series": [
         {
@@ -84411,26 +84421,31 @@
           "date": "2026-12-03",
           "value": 25.7537,
           "close": 27610.99
+        },
+        {
+          "date": "2026-12-04",
+          "value": 25.7836,
+          "close": 26895.39
         }
       ],
       "stats": {
-        "median": 31.2051,
-        "danger": 35.68598,
-        "opportunity": 26.67438,
-        "mean": 31.138171070433742,
-        "std": 4.738008757179178,
-        "plus1Std": 35.87617982761292,
-        "minus1Std": 26.400162313254565,
-        "zScore": -1.136441772564271
+        "median": 31.201300000000003,
+        "danger": 35.68532,
+        "opportunity": 26.67066,
+        "mean": 31.136041169451076,
+        "std": 4.7382694802152825,
+        "plus1Std": 35.874310649666356,
+        "minus1Std": 26.397771689235793,
+        "zScore": -1.1296194089002909
       },
       "chartStats": {
-        "median": 26.9136,
-        "danger": 34.49014,
-        "opportunity": 21.054660000000002
+        "median": 26.9119,
+        "danger": 34.489779999999996,
+        "opportunity": 21.05482
       },
       "metric": "PE",
-      "value": 25.7537,
-      "percentile": 46.3217,
+      "value": 25.7836,
+      "percentile": 46.5128,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -84441,9 +84456,9 @@
       "code": "399997.SZ",
       "market": "A股",
       "metric": "PB",
-      "asOf": "2026-12-03",
-      "value": 4.3541,
-      "percentile10y": 5.8896,
+      "asOf": "2026-12-04",
+      "value": 4.4426,
+      "percentile10y": 6.4224,
       "stale": false,
       "series": [
         {
@@ -98865,24 +98880,29 @@
           "date": "2026-12-03",
           "value": 4.3541,
           "close": 6892.9977
+        },
+        {
+          "date": "2026-12-04",
+          "value": 4.4426,
+          "close": 7062.7622
         }
       ],
       "stats": {
-        "median": 7.23595,
-        "danger": 9.78958,
-        "opportunity": 5.21098,
-        "mean": 7.677102224052719,
-        "std": 2.711045684015446,
-        "plus1Std": 10.388147908068165,
-        "minus1Std": 4.966056540037274,
-        "zScore": -1.2257271220641617
+        "median": 7.2338,
+        "danger": 9.78682,
+        "opportunity": 5.20966,
+        "mean": 7.675770605187321,
+        "std": 2.711281654571562,
+        "plus1Std": 10.387052259758882,
+        "minus1Std": 4.964488950615759,
+        "zScore": -1.1924879142437264
       },
       "chartStats": {
-        "median": 6.621449999999999,
-        "danger": 9.19332,
-        "opportunity": 4.54232
+        "median": 6.6197,
+        "danger": 9.193060000000001,
+        "opportunity": 4.540360000000001
       },
-      "percentile": 16.9903,
+      "percentile": 18.6135,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍"
@@ -98893,9 +98913,9 @@
       "code": "H30269.CSI",
       "market": "A股",
       "metric": "DY",
-      "asOf": "2026-12-03",
-      "value": 4.5229,
-      "percentile10y": 40.3213,
+      "asOf": "2026-12-04",
+      "value": 4.4775,
+      "percentile10y": 38.3285,
       "stale": false,
       "series": [
         {
@@ -114647,24 +114667,29 @@
           "date": "2026-12-03",
           "value": 4.5229,
           "close": 1.1285
+        },
+        {
+          "date": "2026-12-04",
+          "value": 4.4775,
+          "close": 1.1341
         }
       ],
       "stats": {
-        "median": 4.99905,
-        "danger": 3.90428,
-        "opportunity": 5.908,
-        "mean": 4.8326882207578254,
-        "std": 1.140418686006033,
-        "plus1Std": 5.973106906763858,
-        "minus1Std": 3.6922695347517926,
-        "zScore": -0.2716442869265531
+        "median": 4.999,
+        "danger": 3.90442,
+        "opportunity": 5.9079,
+        "mean": 4.832541992589543,
+        "std": 1.140206677959331,
+        "plus1Std": 5.972748670548874,
+        "minus1Std": 3.692335314630212,
+        "zScore": -0.311383891580932
       },
       "chartStats": {
-        "median": 4.8416999999999994,
-        "danger": 3.8952400000000003,
-        "opportunity": 5.74674
+        "median": 4.8415,
+        "danger": 3.8956,
+        "opportunity": 5.7467
       },
-      "percentile": 42.4127,
+      "percentile": 40.1142,
       "kind": "valuation",
       "frequency": "D",
       "unit": "%"
@@ -117918,8 +117943,8 @@
       },
       "peakDate": "2026-06-30",
       "peakValue": 29877.880119,
-      "label10y": "不高不低",
-      "label": "不高不低",
+      "label10y": "中性",
+      "label": "中性",
       "reversalCheck": {
         "directions": {
           "high": {
