@@ -15,14 +15,14 @@ def score_label(score: float | None) -> str:
     if score is None or not np.isfinite(score):
         return "暂无判断"
     if score >= 80:
-        return "偏高"
+        return "极度贪婪"
     if score >= 60:
-        return "略偏高"
+        return "偏贪婪"
     if score >= 40:
-        return "不高不低"
+        return "中性"
     if score >= 20:
-        return "略偏低"
-    return "偏低"
+        return "偏恐惧"
+    return "极度恐惧"
 
 
 def _periods(values: pd.Series) -> pd.PeriodIndex:

@@ -29,6 +29,10 @@ TOOL = Path(
     "/Users/alex/Library/Application Support/kimi-desktop/daimon-share/daimon/"
     "runtime/kimi-code/home/plugins/managed/wind-allskill/scripts/wind-allskill_tool.py"
 )
+COMPACT_TOOL = Path(
+    "/Users/alex/Library/Application Support/kimi-desktop/daimon-share/daimon/"
+    "runtime/kimi-code/home/plugins/managed/dongcai-mx-data/scripts/dongcai_cli.py"
+)
 FILENAME_RE = re.compile(r"^(?P<id>[a-z0-9_]+)_(?P<start>\d{4}-\d{2}-\d{2})_(?P<end>\d{4}-\d{2}-\d{2})\.csv$")
 INDICES = {
     "csi300": {"code": "000300.SH", "name": "沪深300", "start": "2005-04-08", "metric": "PE", "market": "CN"},
@@ -47,6 +51,7 @@ INDICES = {
         "frequency": "M",
         "unit": "亿元",
     },
+    "csi_bank": {"code": "399986.SZ", "name": "中证银行", "start": "2013-07-15", "metric": "PB", "market": "CN"},
 }
 HEADER_METRIC_ALIASES = {
     "PE": ("PE", "市盈率"),
@@ -63,7 +68,7 @@ CANONICAL_METRIC_HEADERS = {
 
 
 def normalize_raw_headers(path: Path, metric: str):
-    """Normalize only the CSV header while preserving every data row byte-for-byte."""
+    """Normalize multi-day and single-day layouts, adding a date only when omitted."""
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         header_line = handle.readline()
         data_rows = handle.read()
@@ -74,22 +79,20 @@ def normalize_raw_headers(path: Path, metric: str):
     aliases = HEADER_METRIC_ALIASES[metric]
     date_col = next((c for c in header if c.strip() == "日期"), None)
     metric_col = next(
-        (
-            c for c in header
-            if "每日" in c and any(alias in c.upper() for alias in aliases)
-        ),
+        (c for c in header if any(alias in c.upper() for alias in aliases)),
         None,
     )
-    close_col = next((c for c in header if "每日" in c and "收盘" in c), None)
-    if not date_col or not metric_col or not close_col:
-        raise ValueError(f"无法识别日期、每日估值或每日收盘列: {path}")
+    close_col = next((c for c in header if "收盘" in c), None)
+    if not metric_col or not close_col:
+        raise ValueError(f"无法识别估值或收盘列: {path}")
 
     normalized = header.copy()
     replacements = {
-        date_col: "日期",
         metric_col: CANONICAL_METRIC_HEADERS[metric],
         close_col: "每日收盘价",
     }
+    if date_col:
+        replacements[date_col] = "日期"
     optional_columns = (("代码", "代码"), ("简称", "证券简称"), ("币种", "交易币种"))
     for marker, canonical in optional_columns:
         column = next((c for c in header if marker in c), None)
@@ -99,14 +102,39 @@ def normalize_raw_headers(path: Path, metric: str):
         if column in replacements:
             normalized[position] = replacements[column]
 
+    inferred_date = None
+    single_row = None
+    if not date_col:
+        for candidate in (metric_col, close_col):
+            match = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", candidate)
+            if match:
+                inferred_date = dt.date(*map(int, match.groups())).isoformat()
+                break
+        if inferred_date is None:
+            match = FILENAME_RE.match(path.name)
+            if match and match.group("start") == match.group("end"):
+                inferred_date = match.group("start")
+        if inferred_date is None:
+            raise ValueError(f"单日响应缺少可推断的日期: {path}")
+        rows = [row for row in csv.reader(io.StringIO(data_rows)) if row]
+        if len(rows) != 1:
+            raise ValueError(f"无日期列的响应必须且只能包含一行数据: {path}")
+        single_row = rows[0]
+
     output = io.StringIO()
     line_ending = "\r\n" if header_line.endswith("\r\n") else "\n"
-    csv.writer(output, lineterminator=line_ending).writerow(normalized)
+    writer = csv.writer(output, lineterminator=line_ending)
+    if inferred_date:
+        writer.writerow(normalized + ["日期"])
+        writer.writerow(single_row + [inferred_date])
+    else:
+        writer.writerow(normalized)
     temporary = path.with_name(path.name + ".tmp")
     try:
         with temporary.open("w", encoding="utf-8", newline="") as handle:
             handle.write(output.getvalue())
-            handle.write(data_rows)
+            if not inferred_date:
+                handle.write(data_rows)
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -158,9 +186,15 @@ def validate_csv(path: Path):
     close_col = next((c for c in df.columns if "每日" in str(c) and "收盘" in str(c)), None)
     if not date_col or not metric_col or not close_col or df.empty:
         raise ValueError(f"缺少日期、每日估值、每日收盘列或文件为空: {path}")
-    dates = pd.to_datetime(df[date_col], errors="coerce")
-    metric = pd.to_numeric(df[metric_col], errors="coerce")
-    close = pd.to_numeric(df[close_col], errors="coerce")
+    dates = pd.to_datetime(
+        df[date_col].astype(str).str.replace("(日)", "", regex=False), errors="coerce"
+    )
+    metric = pd.to_numeric(
+        df[metric_col].astype(str).str.replace("倍", "", regex=False), errors="coerce"
+    )
+    close = pd.to_numeric(
+        df[close_col].astype(str).str.replace("点", "", regex=False), errors="coerce"
+    )
     if dates.isna().all() or metric.isna().all() or close.isna().all():
         raise ValueError(f"关键列无法解析: {path}")
     if len(df) > 100:
@@ -185,13 +219,18 @@ def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.da
     return eligible
 
 
-def existing_coverage(index_id: str):
+def existing_coverage(index_id: str, primary_only: bool = False):
     coverage = []
     is_greed = INDICES[index_id].get("kind") == "greed"
     for path in sorted((ROOT / "data" / "raw" / index_id).glob("*.csv")):
         match = FILENAME_RE.match(path.name)
         if not match or match.group("id") != index_id:
             continue
+        if primary_only and not is_greed:
+            with path.open("r", encoding="utf-8-sig", newline="") as handle:
+                header = next(csv.reader([handle.readline()]))
+            if not {"代码", "证券简称", "交易币种"}.issubset(header):
+                continue
         try:
             validate_greed_csv(path) if is_greed else validate_csv(path)
         except Exception as exc:
@@ -206,7 +245,30 @@ def existing_coverage(index_id: str):
     return coverage
 
 
-def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path):
+def normalize_compact_headers(path: Path, metric: str):
+    """Normalize the compact three-column layout while preserving every data row."""
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        header_line = handle.readline()
+        data_rows = handle.read()
+    header = next(csv.reader([header_line])) if header_line else []
+    if len(header) != 3 or header[-1] != "headName":
+        raise ValueError(f"无法识别紧凑估值列: {path}")
+    output = io.StringIO()
+    line_ending = "\r\n" if header_line.endswith("\r\n") else "\n"
+    csv.writer(output, lineterminator=line_ending).writerow(
+        [CANONICAL_METRIC_HEADERS[metric], "每日收盘价", "日期"]
+    )
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        with temporary.open("w", encoding="utf-8", newline="") as handle:
+            handle.write(output.getvalue())
+            handle.write(data_rows)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def run_configured_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path):
     output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
     is_greed = config.get("kind") == "greed"
     if is_greed:
@@ -222,7 +284,7 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
         metric_question = "PE(TTM)" if config["metric"] == "PE" else "股息率" if config["metric"] == "DY" else config["metric"]
         question = (
             f"{config['code']} {config['name']} {start}至{end}每个交易日的{metric_question}和指数收盘点位，"
-            "按日期升序返回"
+            "按日期升序返回完整有效历史"
         )
         params = {"question": question, "file_path": str(output)}
     command = [
@@ -246,8 +308,8 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
             "end": str(end),
             "attempt": attempt,
             "returncode": result.returncode,
-            "stdout": result.stdout[-4000:],
-            "stderr": result.stderr[-4000:],
+            "stdout": "",
+            "stderr": "",
         }
         with log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -271,6 +333,150 @@ def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path
             time.sleep(delay)
             continue
         raise RuntimeError(f"数据调用失败 {index_id} {start}至{end}: {message}")
+
+
+BACKUP_MODES = {
+    "csi300": "valuation",
+    "baijiu": "valuation",
+    "a_greed": "greed",
+}
+
+
+def execute_backup_command(index_id: str, start: dt.date, end: dt.date, params: dict, log_path: Path):
+    command = [
+        sys.executable,
+        str(COMPACT_TOOL),
+        "call",
+        "--api-name",
+        "mx_finance_data",
+        "--params-json",
+        json.dumps(params, ensure_ascii=False),
+    ]
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({
+            "time": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "index": index_id,
+            "start": str(start),
+            "end": str(end),
+            "route": "backup",
+            "returncode": result.returncode,
+            "stdout": "",
+            "stderr": "",
+        }) + "\n")
+    if result.returncode != 0:
+        raise RuntimeError("备用数据通道调用失败")
+
+
+def relocate_backup_output(output: Path):
+    actual = ROOT / output.name
+    if actual != output and actual.exists():
+        output.parent.mkdir(parents=True, exist_ok=True)
+        actual.replace(output)
+    if not output.exists():
+        raise RuntimeError("备用数据通道未生成有效文件")
+
+
+def run_backup_valuation(index_id: str, config: dict, start: dt.date, end: dt.date, log_path: Path):
+    output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
+    metric_question = "PE(TTM)" if config["metric"] == "PE" else config["metric"]
+    params = {
+        "query": (
+            f"{config['code']} {config['name']} {start}至{end}每个交易日的{metric_question}和指数收盘点位，"
+            "按日期升序返回完整有效历史"
+        ),
+        "indicators": f"{metric_question}、指数收盘点位",
+        "file_path": str(output),
+    }
+    try:
+        execute_backup_command(index_id, start, end, params, log_path)
+        relocate_backup_output(output)
+        normalize_compact_headers(output, config["metric"])
+        validate_csv(output)
+        return output
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
+
+
+def latest_saved_session(start: dt.date, end: dt.date) -> dt.date:
+    dates = []
+    for path in (ROOT / "data" / "raw" / "csi300").glob("csi300_*.csv"):
+        frame = pd.read_csv(path)
+        date_col = next((column for column in frame.columns if str(column).strip() == "日期"), None)
+        if date_col is None:
+            continue
+        parsed = pd.to_datetime(
+            frame[date_col].astype(str).str.replace("(日)", "", regex=False), errors="coerce"
+        )
+        dates.extend(value.date() for value in parsed.dropna())
+    eligible = [value for value in dates if start <= value <= end]
+    if not eligible:
+        raise RuntimeError("备用融资余额缺少对应的已完成交易日")
+    return max(eligible)
+
+
+def compact_amount_to_wanyuan(text: str) -> float:
+    normalized = str(text).strip().replace(",", "")
+    value = float(normalized[:-1]) * 10000 if normalized.endswith("万") else float(normalized)
+    return value * 10000
+
+
+def run_backup_greed(index_id: str, config: dict, start: dt.date, end: dt.date, log_path: Path):
+    if (start.year, start.month) != (end.year, end.month):
+        raise RuntimeError("备用融资余额仅支持单个月度缺口")
+    target = latest_saved_session(start, end)
+    output = ROOT / "data" / "raw" / index_id / f"{index_id}_{start}_{end}.csv"
+    params = {
+        "query": (
+            f"{target}至{target}每个交易日的上海市场融资余额和深圳市场融资余额，"
+            "单位万元，按日期升序返回完整数据"
+        ),
+        "indicators": "上海市场融资余额、深圳市场融资余额",
+        "file_path": str(output),
+    }
+    try:
+        execute_backup_command(index_id, start, end, params, log_path)
+        relocate_backup_output(output)
+        frame = pd.read_csv(output, dtype=str)
+        if "headName" not in frame.columns or "0" not in frame.columns:
+            raise ValueError("备用融资余额缺少全市场宽表字段")
+        rows = []
+        for code, label in zip(config["code"].split(","), ("沪市融资余额(亿元)", "深市融资余额(亿元)")):
+            matched = frame.loc[frame["headName"] == label, "0"]
+            if len(matched) != 1:
+                raise ValueError("备用融资余额未唯一覆盖沪深两个市场")
+            rows.append({
+                "code": code,
+                "date": target.isoformat(),
+                "value": compact_amount_to_wanyuan(matched.iloc[0]),
+                "unit": "万元",
+            })
+        pd.DataFrame(rows).to_csv(output, index=False)
+        normalize_greed_csv(output)
+        validate_greed_csv(output)
+        return output
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
+
+
+def run_call(index_id: str, config, start: dt.date, end: dt.date, log_path: Path, force_primary: bool = False):
+    try:
+        return run_configured_call(index_id, config, start, end, log_path)
+    except Exception as primary_error:
+        if force_primary:
+            raise
+        mode = BACKUP_MODES.get(index_id)
+        if mode is None:
+            raise
+        print(f"  主通道失败，切换至已通过抽样核验的备用通道", flush=True)
+        try:
+            if mode == "greed":
+                return run_backup_greed(index_id, config, start, end, log_path)
+            return run_backup_valuation(index_id, config, start, end, log_path)
+        except Exception as backup_error:
+            raise RuntimeError("主备数据通道均未取得符合口径的数据") from backup_error
 
 
 def update_reversal_market(end_date: dt.date, log_path: Path):
@@ -339,6 +545,8 @@ def main():
     parser.add_argument("--recent-years", type=int, default=None, help="仅补齐最近N年，默认不限制")
     parser.add_argument("--reverse", action="store_true", help="按窗口从最近向最早执行")
     parser.add_argument("--refresh-days", type=int, default=0, help="最近N天强制重取以覆盖盘中值，默认0")
+    parser.add_argument("--allow-partial", action="store_true", help="主备均失败时保留旧值并记录过期项")
+    parser.add_argument("--force-primary", action="store_true", help="仅重取备用格式文件并禁用备用切换")
     args = parser.parse_args()
     end_date = day(args.end_date)
     log_path = ROOT / "logs" / "bootstrap_calls.jsonl"
@@ -358,7 +566,7 @@ def main():
             except ValueError:
                 recent_start = index_end.replace(year=index_end.year - args.recent_years, month=2, day=28)
             start_date = max(start_date, recent_start)
-        coverage = existing_coverage(index_id)
+        coverage = existing_coverage(index_id, primary_only=args.force_primary)
         if args.refresh_days > 0:
             refresh_start = index_end - dt.timedelta(days=args.refresh_days)
             coverage = [
@@ -371,12 +579,25 @@ def main():
             windows.reverse()
         for qstart, qend in windows:
             for start, end in subtract_range(qstart, qend, coverage):
-                plan.append((index_id, config, start, end))
+                has_weekday = any(
+                    (start + dt.timedelta(days=offset)).weekday() < 5
+                    for offset in range((end - start).days + 1)
+                )
+                if has_weekday:
+                    plan.append((index_id, config, start, end))
 
     print(f"待调用窗口: {len(plan)}；已有有效文件不会重复请求。", flush=True)
+    failures = set()
     for position, (index_id, config, start, end) in enumerate(plan, 1):
         print(f"[{position}/{len(plan)}] {config['name']} {start} 至 {end}", flush=True)
-        output = run_call(index_id, config, start, end, log_path)
+        try:
+            output = run_call(index_id, config, start, end, log_path, force_primary=args.force_primary)
+        except Exception:
+            if not args.allow_partial:
+                raise
+            failures.add(index_id)
+            print(f"  保留上次成功数据并标记过期：{config['name']}", file=sys.stderr, flush=True)
+            continue
         print(f"  saved {output.relative_to(ROOT)}", flush=True)
         time.sleep(max(0, args.sleep))
     if "a_greed" in args.indices:
@@ -386,7 +607,14 @@ def main():
                 print(f"  saved {market_output.relative_to(ROOT)}", flush=True)
         except Exception as exc:
             print(f"辅助反转检验保留上次结果：{exc}", file=sys.stderr, flush=True)
-    print("BOOTSTRAP_COMPLETE", flush=True)
+    if args.allow_partial:
+        report_path = ROOT / "data" / "update_report.json"
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps({
+            "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "failedIndices": sorted(failures),
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("BOOTSTRAP_PARTIAL" if failures else "BOOTSTRAP_COMPLETE", flush=True)
 
 
 if __name__ == "__main__":

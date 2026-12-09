@@ -17,10 +17,13 @@ import greed_history as greed
 
 
 class GreedHistoryTests(unittest.TestCase):
-    def test_registry_places_greed_card_sixth(self):
-        self.assertEqual(list(bootstrap.INDICES)[-1], "a_greed")
-        self.assertEqual(len(bootstrap.INDICES), 6)
+    def test_registry_places_greed_card_sixth_and_bank_card_seventh(self):
+        registry = list(bootstrap.INDICES)
+        self.assertEqual(registry[5], "a_greed")
+        self.assertEqual(registry[6], "csi_bank")
+        self.assertEqual(len(registry), 7)
         self.assertEqual(bootstrap.INDICES["a_greed"]["metric"], "GREED")
+        self.assertEqual(bootstrap.INDICES["csi_bank"]["metric"], "PB")
 
     def test_existing_coverage_recognizes_underscored_card_id(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

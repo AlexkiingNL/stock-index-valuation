@@ -78,9 +78,15 @@ def load_history(index_id: str) -> pd.DataFrame:
     if not frames:
         return pd.DataFrame(columns=["date", "value", "close"])
     history = pd.concat(frames, ignore_index=True)
-    history["date"] = pd.to_datetime(history["date"], errors="coerce")
-    history["value"] = pd.to_numeric(history["value"], errors="coerce")
-    history["close"] = pd.to_numeric(history["close"], errors="coerce")
+    history["date"] = pd.to_datetime(
+        history["date"].astype(str).str.replace("(日)", "", regex=False), errors="coerce"
+    )
+    history["value"] = pd.to_numeric(
+        history["value"].astype(str).str.replace("倍", "", regex=False), errors="coerce"
+    )
+    history["close"] = pd.to_numeric(
+        history["close"].astype(str).str.replace("点", "", regex=False), errors="coerce"
+    )
     history = history.dropna().drop_duplicates(subset=["date"], keep="last").sort_values("date")
     history = history[(history["value"] > 0) & (history["close"] > 0)]
     history = history[history["date"].dt.date <= latest_eligible_date(index_id)]
@@ -262,6 +268,8 @@ def main():
     snapshot_path = ROOT / "data" / "valuation_snapshot.json"
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     existing = {item["id"]: item for item in snapshot.get("indices", [])}
+    report_path = ROOT / "data" / "update_report.json"
+    failed_indices = set(json.loads(report_path.read_text(encoding="utf-8")).get("failedIndices", [])) if report_path.exists() else set()
     snapshot["schemaVersion"] = "3.0.0"
     snapshot["indices"] = []
     readiness = []
@@ -269,6 +277,8 @@ def main():
     for index_id, config in INDICES.items():
         if config.get("kind") == "greed":
             item, ready = build_greed_item(index_id, config, existing.get(index_id))
+            ready = ready and index_id not in failed_indices
+            item["stale"] = not ready
             readiness.append(ready)
             snapshot["indices"].append(item)
             continue
@@ -279,11 +289,10 @@ def main():
         latest, _, calculated = calculate_statistics(history, config["metric"])
         item["chartStats"] = calculate_chart_statistics(history, config["metric"])
         item["percentile"] = calculate_full_percentile(history)
-        actual_is_current = latest is not None
-        if actual_is_current:
+        has_actual = latest is not None
+        if has_actual:
             item["asOf"] = latest["date"].strftime("%Y-%m-%d")
             item["value"] = round(float(latest["value"]), 4)
-            item["stale"] = False
             item["series"] = [
                 {"date": row.date.strftime("%Y-%m-%d"), "value": float(row.value), "close": float(row.close)}
                 for row in history.itertuples(index=False)
@@ -291,15 +300,15 @@ def main():
         else:
             item["asOf"] = fallback["asOf"]
             item["value"] = fallback["value"]
-            item["stale"] = True
             item["series"] = []
+        item["stale"] = not has_actual or index_id in failed_indices
         if calculated:
             item["stats"] = calculated["stats"]
             item["percentile10y"] = round(calculated["percentile"], 4)
         else:
             item["stats"] = dict(NULL_STATS)
             item["percentile10y"] = fallback["percentile10y"]
-        readiness.append(bool(calculated) and actual_is_current)
+        readiness.append(bool(calculated) and has_actual and index_id not in failed_indices)
         snapshot["indices"].append(item)
 
     complete = all(readiness)
@@ -310,7 +319,7 @@ def main():
         "逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率；"
         "净流入为余额差分，亢奋/退潮仅为固定规则的状态标签，反转统计仅为事后事件检查；辅助信息均不参与分数。"
     )
-    snapshot["sourceNote"] = method_note if complete else method_note + " 当前仍有缺失或样本不足项，未填造数值。"
+    snapshot["sourceNote"] = method_note if complete else method_note + " 当前仍有缺失、样本不足或过期项，未填造数值。"
     snapshot_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     html_path = ROOT / "widget" / "index.html"

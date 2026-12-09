@@ -29,15 +29,16 @@ GREED_ICONS = ((80, "🔴"), (50, "🟡"), (20, "🔵"))
 
 
 def greed_label(score: float) -> str:
+    """与 scripts/greed_analysis.py 的 score_label 保持同步：分数越高越贪婪。"""
     if score >= 80:
-        return "偏高"
+        return "极度贪婪"
     if score >= 60:
-        return "略偏高"
+        return "偏贪婪"
     if score >= 40:
-        return "不高不低"
+        return "中性"
     if score >= 20:
-        return "略偏低"
-    return "偏低"
+        return "偏恐惧"
+    return "极度恐惧"
 
 
 def zone_for(metric: str, percentile: float | None) -> str | None:
@@ -120,6 +121,8 @@ def current_line(item: dict, include_date: bool = False) -> str:
     ]
     if include_date:
         parts.append(str(item.get("asOf") or "日期未知"))
+    if item.get("stale"):
+        parts.append("已过期")
     return "｜".join(parts)
 
 
@@ -127,14 +130,9 @@ def greed_line(item: dict) -> str:
     name = item.get("name", item.get("id", "大A贪婪指数"))
     score = item.get("percentile10y")
     if score is None:
-        return f"⚪ {name}：暂无评分｜数据 {item.get('asOf') or '日期未知'}"
+        return f"⚪ {name}：暂无评分" + ("｜已过期" if item.get("stale") else "")
     icon = next((icon for threshold, icon in GREED_ICONS if score >= threshold), "🟢")
-    parts = [
-        f"{icon} {name}：{greed_label(float(score))}",
-        f"{float(score):.2f}",
-        str(item.get("asOf") or "日期未知"),
-    ]
-    return "｜".join(parts)
+    return f"{icon} {name}：{greed_label(float(score))}｜{float(score):.2f}" + ("｜已过期" if item.get("stale") else "")
 
 
 def build_message(snapshot: dict) -> str:
@@ -182,7 +180,10 @@ def build_message(snapshot: dict) -> str:
     lines = [f"📈 指数估值更新｜{generated_date}", "", "📌 较上一有效交易日"]
     lines.extend(changes or ["未检测到可确认的跨区变化。"])
     lines.extend(["", valuation_heading])
-    lines.extend(current_line(item, include_date=uniform_date is None) for item in indices)
+    lines.extend(
+        current_line(item, include_date=uniform_date is None or bool(item.get("stale")))
+        for item in indices
+    )
     for item in greed_items:
         lines.append(greed_line(item))
     if stale:

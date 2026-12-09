@@ -104,7 +104,9 @@ class MessageTests(unittest.TestCase):
         snapshot = self.snapshot()
         snapshot["status"] = "stale"
         snapshot["indices"][0]["stale"] = True
-        self.assertIn("当前包含过期或不完整数据", notify.build_message(snapshot))
+        message = notify.build_message(snapshot)
+        self.assertIn("当前包含过期或不完整数据", message)
+        self.assertIn("示例指数：合理偏高｜PE 12.34｜2026-12-02｜已过期", message)
 
     def test_greed_card_uses_plain_status_and_two_decimal_score(self):
         snapshot = self.snapshot()
@@ -122,10 +124,12 @@ class MessageTests(unittest.TestCase):
         snapshot["indices"].append(greed)
         self.assertEqual(
             notify.greed_line(greed),
-            "🟡 大A贪婪指数：不高不低｜53.33｜2026-11-30",
+            "🟡 大A贪婪指数：中性｜53.33",
         )
         message = notify.build_message(snapshot)
-        self.assertIn("大A贪婪指数：不高不低｜53.33｜2026-11-30", message)
+        self.assertIn("🟡 大A贪婪指数：中性｜53.33", message)
+        # 贪婪卡附贪婪—恐惧标签但不附观察日期和余额，避免与估值行格式混淆
+        self.assertNotIn("2026-11-30", message)
         self.assertNotIn("沪深合计融资余额", message)
         self.assertNotIn("GREED", message)
         # 贪婪卡不适用估值区间，也不参与跨区变化统计

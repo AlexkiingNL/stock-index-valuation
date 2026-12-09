@@ -14,11 +14,12 @@ from greed_analysis import evaluate_reversals, score_label
 
 class ScoreLabelTests(unittest.TestCase):
     def test_plain_language_bands(self):
-        self.assertEqual(score_label(53.3), "不高不低")
-        self.assertEqual(score_label(80), "偏高")
-        self.assertEqual(score_label(60), "略偏高")
-        self.assertEqual(score_label(20), "略偏低")
-        self.assertEqual(score_label(19.9), "偏低")
+        self.assertEqual(score_label(53.3), "中性")
+        self.assertEqual(score_label(80), "极度贪婪")
+        self.assertEqual(score_label(60), "偏贪婪")
+        self.assertEqual(score_label(40), "中性")
+        self.assertEqual(score_label(20), "偏恐惧")
+        self.assertEqual(score_label(19.9), "极度恐惧")
         self.assertEqual(score_label(None), "暂无判断")
 
 

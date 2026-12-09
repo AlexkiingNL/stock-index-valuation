@@ -122,7 +122,7 @@ class DashboardFlowIntegrationTests(unittest.TestCase):
             with patch("build_dashboard.ROOT", root):
                 item, ready = dashboard.build_greed_item("a_greed", bootstrap.INDICES["a_greed"], None)
             self.assertTrue(ready)
-            self.assertEqual(item["label10y"], "偏高")
+            self.assertEqual(item["label10y"], "极度贪婪")
             self.assertIn("netInflow", item)
             self.assertIn("flowScore10y", item)
             self.assertIn("state10y", item)

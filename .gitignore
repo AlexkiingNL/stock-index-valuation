@@ -18,8 +18,9 @@ __pycache__/
 venv/
 *.py[cod]
 
-# Runtime logs (local only, not for public repo)
+# Runtime logs and per-update state (local only, not for public repo)
 logs/
+data/update_report.json
 
 # Rejected/invalid data quarantine (not for public repo)
 data/ignored/

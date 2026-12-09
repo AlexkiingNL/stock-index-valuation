@@ -60,6 +60,7 @@ def main():
             "--recent-years",
             "5",
             "--reverse",
+            "--allow-partial",
         ],
         cwd=ROOT,
     )
