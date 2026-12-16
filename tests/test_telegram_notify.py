@@ -56,6 +56,23 @@ class MessageTests(unittest.TestCase):
         self.assertNotIn("分位", message)
         self.assertNotIn("2026-12-01 → 2026-12-02", message)
 
+    @patch("telegram_notify.previous_state", return_value=(dt.date(2026, 12, 10), 18.3446))
+    def test_previous_snapshot_wins_when_prior_day_is_revised(self, _previous):
+        snapshot = self.snapshot(percentile=18.576)
+        snapshot["indices"][0]["asOf"] = "2026-12-11"
+        snapshot["indices"][0]["series"] = [
+            {"date": "2026-12-10", "value": 21.6687},
+            {"date": "2026-12-11", "value": 21.6805},
+        ]
+        snapshot["indices"][0]["previousObservation"] = {
+            "asOf": "2026-12-10",
+            "percentile10y": 22.4433,
+            "metric": "PE",
+        }
+        message = notify.build_message(snapshot)
+        self.assertIn("示例指数：合理偏低 → 低估值", message)
+        self.assertNotIn("未检测到可确认的跨区变化", message)
+
     @patch("telegram_notify.previous_state", return_value=(dt.date(2026, 12, 1), 50.0))
     def test_same_zone_change_is_not_highlighted(self, _previous):
         message = notify.build_message(self.snapshot(percentile=55.0))
@@ -74,6 +91,15 @@ class MessageTests(unittest.TestCase):
         self.assertIn("🟡 示例指数：合理偏高｜PE 12.34", message)
         self.assertNotIn("分位", message)
         self.assertNotIn("PE 12.34｜2026-12-02", message)
+
+    @patch("telegram_notify.previous_state", return_value=(dt.date(2026, 12, 1), 40.0))
+    def test_shs_growth_uses_short_push_name_everywhere(self, _previous):
+        snapshot = self.snapshot()
+        snapshot["indices"][0].update({"id": "shs_growth", "name": "SHS红利成长"})
+        message = notify.build_message(snapshot)
+        self.assertIn("🟡 红利成长：合理偏高｜PE 12.34", message)
+        self.assertIn("• 红利成长：合理偏低 → 合理偏高", message)
+        self.assertNotIn("SHS红利成长", message)
 
     def test_icons_follow_valuation_zone_including_inverse_dividend_yield(self):
         cases = [

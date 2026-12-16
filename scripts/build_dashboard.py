@@ -45,8 +45,11 @@ NULL_CHART_STATS = {"median": None, "danger": None, "opportunity": None}
 
 
 def latest_eligible_date(index_id: str, now: dt.datetime | None = None) -> dt.date:
-    market = INDICES[index_id]["market"]
-    timezone, hour, minute = MARKET_CLOSE[market]
+    config = INDICES[index_id]
+    market = config["market"]
+    timezone, default_hour, default_minute = MARKET_CLOSE[market]
+    hour = config.get("closeHour", default_hour)
+    minute = config.get("closeMinute", default_minute)
     if now is None:
         now = dt.datetime.now(ZoneInfo(timezone))
     elif now.tzinfo is None:
@@ -111,7 +114,10 @@ def calculate_statistics(history: pd.DataFrame, metric: str = "PE"):
     latest = history.iloc[-1]
     cutoff = latest["date"] - pd.DateOffset(years=10)
     window = history[history["date"] >= cutoff].copy()
-    if window.empty or window["date"].min() > cutoff + pd.Timedelta(days=14) or len(window) < MIN_TENYEAR_ROWS:
+    minimum_start = latest["date"] - pd.DateOffset(years=7) + pd.Timedelta(days=14)
+    covers_ten_years = window["date"].min() <= cutoff + pd.Timedelta(days=14)
+    covers_seven_years = history["date"].min() <= minimum_start
+    if window.empty or len(window) < MIN_TENYEAR_ROWS or not (covers_ten_years or covers_seven_years):
         return latest, window, None
     values = window["value"].to_numpy(dtype=float)
     current = float(latest["value"])
@@ -149,7 +155,7 @@ def new_item(index_id: str, config):
         "id": index_id,
         "name": config["name"],
         "code": config.get("displayCode", config["code"]),
-        "market": "A股" if config["market"] == "CN" else "美股",
+        "market": config.get("displayMarket", "A股" if config["market"] == "CN" else "美股"),
         "kind": kind,
         "metric": config["metric"],
         "frequency": config.get("frequency", "D"),
@@ -169,7 +175,7 @@ def update_identity(item: dict, config: dict) -> None:
     item.update({
         "name": config["name"],
         "code": config.get("displayCode", config["code"]),
-        "market": "A股" if config["market"] == "CN" else "美股",
+        "market": config.get("displayMarket", "A股" if config["market"] == "CN" else "美股"),
         "kind": config.get("kind", "valuation"),
         "metric": config["metric"],
         "frequency": config.get("frequency", "D"),
@@ -259,6 +265,20 @@ def build_greed_item(index_id: str, config: dict, existing: dict | None):
     return item, ready
 
 
+def update_previous_observation(item: dict, previous: dict) -> None:
+    if not previous:
+        return
+    previous_as_of = previous.get("asOf")
+    if previous_as_of and previous_as_of != item.get("asOf"):
+        item["previousObservation"] = {
+            "asOf": previous_as_of,
+            "percentile10y": previous.get("percentile10y"),
+            "metric": previous.get("metric"),
+        }
+    elif previous.get("previousObservation"):
+        item["previousObservation"] = previous["previousObservation"]
+
+
 def main():
     calibration = {
         "csi300": {"asOf": "2026-12-01", "value": 13.65, "percentile10y": 69.4},
@@ -283,6 +303,7 @@ def main():
             snapshot["indices"].append(item)
             continue
         item = existing.get(index_id, new_item(index_id, config))
+        previous_item = dict(item)
         update_identity(item, config)
         fallback = calibration.get(index_id, {"asOf": None, "value": None, "percentile10y": None})
         history = load_history(index_id)
@@ -308,6 +329,7 @@ def main():
         else:
             item["stats"] = dict(NULL_STATS)
             item["percentile10y"] = fallback["percentile10y"]
+        update_previous_observation(item, previous_item)
         readiness.append(bool(calculated) and has_actual and index_id not in failed_indices)
         snapshot["indices"].append(item)
 

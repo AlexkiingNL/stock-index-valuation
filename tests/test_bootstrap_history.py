@@ -239,11 +239,11 @@ class RawHeaderTests(unittest.TestCase):
                 ["NDX.GI", "纳斯达克100", "26691.38", "USD", "24.9926", "2026-12-08"],
             ),
             (
-                "divlow", "DY",
-                "来源代码,证券简称,2026年12月8日的收盘价,交易币种,日期,2026年12月8日的股息率\n"
-                "H30269.CSI,红利低波,11355.3356,CNY,2026-12-08,4.5444\n",
-                ["代码", "证券简称", "每日收盘价", "交易币种", "日期", "每日DY"],
-                ["H30269.CSI", "红利低波", "11355.3356", "CNY", "2026-12-08", "4.5444"],
+                "shs_growth", "PE",
+                "来源代码,证券简称,2026年12月8日的收盘价,交易币种,日期,2026年12月8日的市盈率\n"
+                "931157.CSI,SHS红利成长,7000.1234,CNY,2026-12-08,7.7955\n",
+                ["代码", "证券简称", "每日收盘价", "交易币种", "日期", "每日PE(TTM)"],
+                ["931157.CSI", "SHS红利成长", "7000.1234", "CNY", "2026-12-08", "7.7955"],
             ),
             (
                 "csi_bank", "PB",
@@ -264,6 +264,42 @@ class RawHeaderTests(unittest.TestCase):
                 with path.open("r", encoding="utf-8", newline="") as handle:
                     rows = list(csv.reader(handle))
                 self.assertEqual(rows, [expected_header, expected_row])
+
+
+class DashboardConfigurationTests(unittest.TestCase):
+    def test_shs_growth_replaces_previous_card_with_cross_market_identity(self):
+        from zoneinfo import ZoneInfo
+
+        self.assertNotIn("divlow", bootstrap.INDICES)
+        config = bootstrap.INDICES["shs_growth"]
+        self.assertEqual(config["code"], "931157.CSI")
+        self.assertEqual(config["metric"], "PE")
+        self.assertEqual(config["start"], "2019-04-25")
+        self.assertEqual(list(bootstrap.INDICES).index("shs_growth"), 4)
+        self.assertEqual(dashboard.new_item("shs_growth", config)["market"], "沪港深")
+
+        before_close = dt.datetime(2026, 12, 15, 16, 46, tzinfo=ZoneInfo("Asia/Shanghai"))
+        after_close = before_close + dt.timedelta(minutes=1)
+        self.assertEqual(bootstrap.latest_eligible_date("shs_growth", before_close), dt.date(2026, 12, 14))
+        self.assertEqual(bootstrap.latest_eligible_date("shs_growth", after_close), dt.date(2026, 12, 15))
+        self.assertEqual(dashboard.latest_eligible_date("shs_growth", before_close), dt.date(2026, 12, 14))
+        self.assertEqual(dashboard.latest_eligible_date("shs_growth", after_close), dt.date(2026, 12, 15))
+
+    def test_seven_to_ten_year_history_uses_all_available_observations(self):
+        import pandas as pd
+
+        dates = pd.date_range("2019-04-25", "2026-12-15", freq="B")
+        history = pd.DataFrame({
+            "date": dates,
+            "value": [7.0 + (index % 100) / 100 for index in range(len(dates))],
+            "close": [7000.0] * len(dates),
+        })
+        latest, window, calculated = dashboard.calculate_statistics(history, "PE")
+        self.assertEqual(latest["date"], history.iloc[-1]["date"])
+        self.assertEqual(window.iloc[0]["date"], history.iloc[0]["date"])
+        self.assertIsNotNone(calculated)
+        expected = float((history["value"] <= history.iloc[-1]["value"]).mean() * 100)
+        self.assertAlmostEqual(calculated["percentile"], expected)
 
 
 if __name__ == "__main__":

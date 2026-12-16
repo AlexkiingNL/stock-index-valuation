@@ -39,7 +39,16 @@ INDICES = {
     "sp500": {"code": "SPX.GI", "name": "标普500", "start": "1996-06-20", "metric": "PE", "market": "US"},
     "ndx100": {"code": "NDX.GI", "name": "纳斯达克100", "start": "2011-04-01", "metric": "PE", "market": "US"},
     "baijiu": {"code": "399997.SZ", "name": "中证白酒", "start": "2015-01-21", "metric": "PB", "market": "CN"},
-    "divlow": {"code": "H30269.CSI", "name": "红利低波", "start": "2013-12-19", "metric": "DY", "market": "CN"},
+    "shs_growth": {
+        "code": "931157.CSI",
+        "name": "SHS红利成长",
+        "start": "2019-04-25",
+        "metric": "PE",
+        "market": "CN",
+        "displayMarket": "沪港深",
+        "closeHour": 16,
+        "closeMinute": 47,
+    },
     "a_greed": {
         "code": "M0061606,M0061610",
         "displayCode": "沪深合计",
@@ -203,9 +212,15 @@ def validate_csv(path: Path):
 
 
 def session_finalized_at(index_id: str, session_date: dt.date):
-    market = INDICES[index_id]["market"]
-    if market == "CN":
-        return dt.datetime.combine(session_date, dt.time(15, 47), tzinfo=ZoneInfo("Asia/Shanghai"))
+    config = INDICES[index_id]
+    if config["market"] == "CN":
+        close_hour = config.get("closeHour", 15)
+        close_minute = config.get("closeMinute", 47)
+        return dt.datetime.combine(
+            session_date,
+            dt.time(close_hour, close_minute),
+            tzinfo=ZoneInfo("Asia/Shanghai"),
+        )
     return dt.datetime.combine(session_date, dt.time(17, 0), tzinfo=ZoneInfo("America/New_York"))
 
 

@@ -104,6 +104,19 @@ def previous_state(item: dict) -> tuple[dt.date | None, float | None]:
     return previous_date, trailing_ten_year_percentile(rows, len(rows) - 2)
 
 
+def previous_observation(item: dict) -> tuple[dt.date | None, float | None]:
+    observation = item.get("previousObservation")
+    if isinstance(observation, dict) and observation.get("asOf"):
+        try:
+            date = dt.date.fromisoformat(str(observation["asOf"]))
+            percentile = float(observation["percentile10y"])
+        except (KeyError, TypeError, ValueError):
+            pass
+        else:
+            return date, percentile
+    return previous_state(item)
+
+
 def format_metric(metric: str, value) -> str:
     if value is None:
         return f"{metric} 暂无"
@@ -111,12 +124,18 @@ def format_metric(metric: str, value) -> str:
     return f"{metric} {rendered}{'%' if metric == 'DY' else ''}"
 
 
+def notification_name(item: dict) -> str:
+    if item.get("id") == "shs_growth":
+        return "红利成长"
+    return item.get("name", item.get("id", "未知指数"))
+
+
 def current_line(item: dict, include_date: bool = False) -> str:
     metric = item.get("metric", "PE")
     zone = zone_for(metric, item.get("percentile10y"))
     icon = ZONE_ICONS.get(zone, "⚪")
     parts = [
-        f"{icon} {item.get('name', item.get('id', '未知指数'))}：{zone or '暂无区间'}",
+        f"{icon} {notification_name(item)}：{zone or '暂无区间'}",
         format_metric(metric, item.get("value")),
     ]
     if include_date:
@@ -151,7 +170,7 @@ def build_message(snapshot: dict) -> str:
         metric = item.get("metric", "PE")
         current_percentile = item.get("percentile10y")
         current_zone = zone_for(metric, current_percentile)
-        previous_date, previous_percentile = previous_state(item)
+        previous_date, previous_percentile = previous_observation(item)
         previous_zone = zone_for(metric, previous_percentile)
         rows = valid_series(item)
         latest_matches = (
@@ -165,7 +184,7 @@ def build_message(snapshot: dict) -> str:
             and previous_zone
             and current_zone != previous_zone
         ):
-            change = f"• {item.get('name', item.get('id'))}：{previous_zone} → {current_zone}"
+            change = f"• {notification_name(item)}：{previous_zone} → {current_zone}"
             if uniform_date is None:
                 change += f"\n  {previous_date.isoformat()} → {item['asOf']}"
             changes.append(change)

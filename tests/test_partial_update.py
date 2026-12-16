@@ -75,6 +75,20 @@ class PartialUpdateTests(unittest.TestCase):
                 self.assertEqual(snapshot["status"], "ready")
                 self.assertFalse(snapshot["indices"][0]["stale"])
 
+    def test_previous_observation_survives_repeated_builds_and_advances_daily(self):
+        previous = {"asOf": "2026-12-10", "percentile10y": 22.4433, "metric": "PE"}
+        item = {"asOf": "2026-12-11"}
+        dashboard.update_previous_observation(item, previous)
+        self.assertEqual(item["previousObservation"]["asOf"], "2026-12-10")
+
+        repeated = dict(item)
+        dashboard.update_previous_observation(repeated, dict(item))
+        self.assertEqual(repeated["previousObservation"]["asOf"], "2026-12-10")
+
+        next_day = {"asOf": "2026-12-12"}
+        dashboard.update_previous_observation(next_day, repeated)
+        self.assertEqual(next_day["previousObservation"]["asOf"], "2026-12-11")
+
 
 if __name__ == "__main__":
     unittest.main()
