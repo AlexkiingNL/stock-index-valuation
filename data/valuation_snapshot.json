@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0.0",
-  "generatedAt": "2026-12-19T07:31:13+08:00",
+  "generatedAt": "2026-12-22T07:31:13+08:00",
   "status": "ready",
   "sourceNote": "估值卡危险值=80%分位、机会值=20%分位；大A贪婪指数使用沪深月末融资余额，逐月仅用当时及更早数据拟合动态长期趋势，分数为相对趋势偏离度的所选窗口历史分位，不代表涨跌概率；净流入为余额差分，亢奋/退潮仅为固定规则的状态标签，反转统计仅为事后事件检查；辅助信息均不参与分数。",
   "indices": [
@@ -9,8 +9,8 @@
       "name": "沪深300",
       "code": "000300.SH",
       "market": "A股",
-      "asOf": "2026-12-18",
-      "percentile10y": 59.366,
+      "asOf": "2026-12-21",
+      "percentile10y": 57.9901,
       "stale": false,
       "series": [
         {
@@ -26377,32 +26377,37 @@
           "date": "2026-12-18",
           "value": 13.1809,
           "close": 3990.6961
+        },
+        {
+          "date": "2026-12-21",
+          "value": 13.1429,
+          "close": 3987.4563
         }
       ],
       "stats": {
-        "median": 12.7237,
-        "danger": 14.17084,
-        "opportunity": 11.6968,
-        "mean": 12.889301482091394,
-        "std": 1.352522918041147,
-        "plus1Std": 14.241824400132542,
-        "minus1Std": 11.536778564050246,
-        "zScore": 0.21559599029266446
+        "median": 12.7229,
+        "danger": 14.17106,
+        "opportunity": 11.6965,
+        "mean": 12.889408607907741,
+        "std": 1.352810694886227,
+        "plus1Std": 14.242219302793968,
+        "minus1Std": 11.536597913021515,
+        "zScore": 0.18738127444622
       },
       "chartStats": {
         "median": 13.2371,
-        "danger": 15.906120000000001,
-        "opportunity": 11.3959
+        "danger": 15.90578,
+        "opportunity": 11.3961
       },
       "metric": "PE",
-      "value": 13.1809,
-      "percentile": 49.2319,
+      "value": 13.1429,
+      "percentile": 48.3314,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍",
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 58.2372,
+        "asOf": "2026-12-18",
+        "percentile10y": 59.366,
         "metric": "PE"
       }
     },
@@ -26411,8 +26416,8 @@
       "name": "标普500",
       "code": "SPX.GI",
       "market": "美股",
-      "asOf": "2026-12-18",
-      "percentile10y": 20.008,
+      "asOf": "2026-12-21",
+      "percentile10y": 21.7668,
       "stale": false,
       "series": [
         {
@@ -64784,32 +64789,37 @@
           "date": "2026-12-18",
           "value": 21.863,
           "close": 7301.33
+        },
+        {
+          "date": "2026-12-21",
+          "value": 22.1292,
+          "close": 7349.16
         }
       ],
       "stats": {
-        "median": 24.56305,
-        "danger": 28.43248,
-        "opportunity": 21.86834,
-        "mean": 25.41668631662689,
-        "std": 4.421953691503883,
-        "plus1Std": 29.838640008130774,
-        "minus1Std": 20.994732625123007,
-        "zScore": -0.8036462081126636
+        "median": 24.5635,
+        "danger": 28.43292,
+        "opportunity": 21.86656,
+        "mean": 25.416812495025866,
+        "std": 4.423027225813737,
+        "plus1Std": 29.839839720839603,
+        "minus1Std": 20.99378526921213,
+        "zScore": -0.7432946548098669
       },
       "chartStats": {
-        "median": 21.10875,
-        "danger": 25.878760000000003,
-        "opportunity": 17.26626
+        "median": 21.1113,
+        "danger": 25.877380000000006,
+        "opportunity": 17.26658
       },
       "metric": "PE",
-      "value": 21.863,
-      "percentile": 53.8832,
+      "value": 22.1292,
+      "percentile": 54.9837,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍",
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 16.4743,
+        "asOf": "2026-12-18",
+        "percentile10y": 20.008,
         "metric": "PE"
       }
     },
@@ -64818,8 +64828,8 @@
       "name": "纳斯达克100",
       "code": "NDX.GI",
       "market": "美股",
-      "asOf": "2026-12-18",
-      "percentile10y": 11.3365,
+      "asOf": "2026-12-21",
+      "percentile10y": 34.1823,
       "stale": false,
       "series": [
         {
@@ -84586,32 +84596,37 @@
           "date": "2026-12-18",
           "value": 24.7262,
           "close": 27826.7623
+        },
+        {
+          "date": "2026-12-21",
+          "value": 28.2458,
+          "close": 27897.92
         }
       ],
       "stats": {
-        "median": 31.201300000000003,
-        "danger": 35.68532,
-        "opportunity": 26.66312,
-        "mean": 31.128652824184567,
-        "std": 4.747200600036495,
-        "plus1Std": 35.87585342422106,
-        "minus1Std": 26.38145222414807,
-        "zScore": -1.348679645881269
+        "median": 31.2051,
+        "danger": 35.68598,
+        "opportunity": 26.66184,
+        "mean": 31.13101707122961,
+        "std": 4.7468608769288245,
+        "plus1Std": 35.877877948158435,
+        "minus1Std": 26.384156194300786,
+        "zScore": -0.6078158062842407
       },
       "chartStats": {
-        "median": 26.8708,
-        "danger": 34.484860000000005,
-        "opportunity": 21.06172
+        "median": 26.880499999999998,
+        "danger": 34.48484,
+        "opportunity": 21.06238
       },
       "metric": "PE",
-      "value": 24.7262,
-      "percentile": 40.7286,
+      "value": 28.2458,
+      "percentile": 58.1689,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍",
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 8.078,
+        "asOf": "2026-12-18",
+        "percentile10y": 11.3365,
         "metric": "PE"
       }
     },
@@ -84621,9 +84636,9 @@
       "code": "399997.SZ",
       "market": "A股",
       "metric": "PB",
-      "asOf": "2026-12-18",
-      "value": 4.7159,
-      "percentile10y": 9.3866,
+      "asOf": "2026-12-21",
+      "value": 4.6728,
+      "percentile10y": 8.3196,
       "stale": false,
       "series": [
         {
@@ -99100,30 +99115,35 @@
           "date": "2026-12-18",
           "value": 4.7159,
           "close": 7153.5865
+        },
+        {
+          "date": "2026-12-21",
+          "value": 4.6728,
+          "close": 7111.9156
         }
       ],
       "stats": {
-        "median": 7.2338,
-        "danger": 9.78682,
-        "opportunity": 5.20966,
-        "mean": 7.675807616303004,
-        "std": 2.7112395709350654,
-        "plus1Std": 10.38704718723807,
-        "minus1Std": 4.964568045367939,
-        "zScore": -1.0917174741891866
+        "median": 7.23595,
+        "danger": 9.78958,
+        "opportunity": 5.21098,
+        "mean": 7.677177018121911,
+        "std": 2.710961766601349,
+        "plus1Std": 10.38813878472326,
+        "minus1Std": 4.966215251520562,
+        "zScore": -1.1082328991634611
       },
       "chartStats": {
-        "median": 6.6004,
-        "danger": 9.175540000000002,
-        "opportunity": 4.52936
+        "median": 6.59585,
+        "danger": 9.1738,
+        "opportunity": 4.5295
       },
-      "percentile": 23.0743,
+      "percentile": 21.9959,
       "kind": "valuation",
       "frequency": "D",
       "unit": "倍",
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 6.425,
+        "asOf": "2026-12-18",
+        "percentile10y": 9.3866,
         "metric": "PB"
       }
     },
@@ -99136,10 +99156,10 @@
       "metric": "PE",
       "frequency": "D",
       "unit": "倍",
-      "asOf": "2026-12-18",
-      "value": 7.8738,
-      "percentile": 57.0813,
-      "percentile10y": 57.0813,
+      "asOf": "2026-12-21",
+      "value": 7.8891,
+      "percentile": 57.9117,
+      "percentile10y": 57.9117,
       "stale": false,
       "series": [
         {
@@ -108426,26 +108446,31 @@
           "date": "2026-12-18",
           "value": 7.8738,
           "close": 7363.3606
+        },
+        {
+          "date": "2026-12-21",
+          "value": 7.8891,
+          "close": 7338.0579
         }
       ],
       "stats": {
-        "median": 7.6473,
-        "danger": 8.58018,
-        "opportunity": 6.01864,
-        "mean": 7.554608400646204,
-        "std": 1.3564455856076816,
-        "plus1Std": 8.911053986253886,
-        "minus1Std": 6.198162815038523,
-        "zScore": 0.23531470981255728
+        "median": 7.64805,
+        "danger": 8.579860000000002,
+        "opportunity": 6.01868,
+        "mean": 7.554788428417654,
+        "std": 1.3561026988103744,
+        "plus1Std": 8.910891127228028,
+        "minus1Std": 6.198685729607279,
+        "zScore": 0.24652378604925526
       },
       "chartStats": {
-        "median": 7.6473,
-        "danger": 8.58018,
-        "opportunity": 6.01864
+        "median": 7.64805,
+        "danger": 8.579860000000002,
+        "opportunity": 6.01868
       },
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 54.4181,
+        "asOf": "2026-12-18",
+        "percentile10y": 57.0813,
         "metric": "PE"
       }
     },
@@ -111855,10 +111880,10 @@
       "metric": "PB",
       "frequency": "D",
       "unit": "倍",
-      "asOf": "2026-12-18",
-      "value": 0.7283,
-      "percentile": 43.4956,
-      "percentile10y": 58.5014,
+      "asOf": "2026-12-21",
+      "value": 0.7206,
+      "percentile": 41.0955,
+      "percentile10y": 55.313,
       "stale": false,
       "series": [
         {
@@ -128195,26 +128220,31 @@
           "date": "2026-12-18",
           "value": 0.7283,
           "close": 7935.463
+        },
+        {
+          "date": "2026-12-21",
+          "value": 0.7206,
+          "close": 7871.3492
         }
       ],
       "stats": {
-        "median": 0.7055,
-        "danger": 0.87258,
+        "median": 0.70545,
+        "danger": 0.8724200000000001,
         "opportunity": 0.5834,
-        "mean": 0.7294956772334292,
-        "std": 0.1475543322483542,
-        "plus1Std": 0.8770500094817835,
-        "minus1Std": 0.581941344985075,
-        "zScore": -0.008103301443001979
+        "mean": 0.7293737232289951,
+        "std": 0.14752715993144805,
+        "plus1Std": 0.8769008831604431,
+        "minus1Std": 0.581846563297547,
+        "zScore": -0.05947191847976991
       },
       "chartStats": {
-        "median": 0.777,
-        "danger": 0.9380600000000001,
+        "median": 0.7769,
+        "danger": 0.9380200000000001,
         "opportunity": 0.6298
       },
       "previousObservation": {
-        "asOf": "2026-12-17",
-        "percentile10y": 56.2191,
+        "asOf": "2026-12-18",
+        "percentile10y": 58.5014,
         "metric": "PB"
       }
     }
